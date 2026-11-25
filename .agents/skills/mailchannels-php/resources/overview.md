@@ -56,7 +56,7 @@ shape (templates, unsubscribe, custom headers, sub-account sends, etc.).
 | `$client->metrics` | `Metrics` | Volume, engagement, performance, recipient-behaviour, sender metrics. |
 | `$client->usage` | `Usage` | Parent-account usage for the current billing period. |
 | `$client->suppressions` | `Suppressions` | List, create, delete suppression entries. |
-| `$client->webhooks` | `Webhooks` | Enroll, validate, inspect batches, fetch public keys. |
+| `$client->webhooks` | `Webhooks` | Enroll, set failure alerts, validate, inspect batches, fetch public keys. |
 
 Inbound webhook signature verification uses the stateless
 `MailChannels\Webhook\Verifier` class directly — it does not need a

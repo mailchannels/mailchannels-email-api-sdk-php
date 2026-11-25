@@ -8,6 +8,29 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Reserved for in-progress work targeting the next release.
 
+## [2.3.0] - 2026-11-25
+
+### Added
+- Webhook failure alerts from Email API 1.9.0:
+  `Webhooks::create($endpoint, failureThreshold: ...)` sets the number of consecutive
+  failed deliveries that triggers an alert at enrollment, `Webhooks::update($endpoint,
+  $failureThreshold)` changes it on an enrolled webhook (`PATCH /webhook`), and
+  `Webhooks::deleteFailureThreshold($endpoint)` disables alerts without removing the
+  webhook (`DELETE /webhook/failure-threshold`).
+- `WebhookSubscription::$failureThreshold` exposes the current threshold on
+  `Webhooks::list()` results; it is `null` when alerts are disabled.
+
+- `Webhooks::create()` logs a warning when a failure threshold was requested but the
+  API enrolled the webhook without setting it (HTTP 201).
+
+### Changed
+- Built and tested against Email API 1.9.0 (from 1.7.1).
+- `Webhooks::create()` now logs only the scheme and host of the webhook endpoint, as
+  do the new `update()` and `deleteFailureThreshold()`. Webhook URLs often carry
+  credentials in the userinfo, path or query.
+- The debug-level `MailChannels request` log redacts the `endpoint` query value, which
+  carries the webhook URL on webhook calls.
+
 ## [2.2.1] - 2026-10-16
 
 ### Fixed

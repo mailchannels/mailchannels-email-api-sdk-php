@@ -25,11 +25,83 @@ final class Webhooks extends AbstractResource
         return new WebhookListResponse($this->request('GET', '/webhook'));
     }
 
-    public function create(string $endpoint): Response
+    /**
+     * `$failureThreshold` is the number of consecutive failed deliveries
+     * before a failure alert is triggered. Omit it to leave alerts disabled.
+     *
+     * The API answers 201 instead of 204 when the webhook was enrolled but
+     * the threshold could not be set. The SDK logs a warning in that case;
+     * check `$response->statusCode` and call {@see update()} to set it.
+     */
+    public function create(string $endpoint, ?int $failureThreshold = null): Response
     {
         self::validateEndpoint($endpoint);
-        $this->client->config()->logger->info('Creating webhook', ['endpoint' => $endpoint]);
-        return $this->request('POST', '/webhook', null, ['endpoint' => $endpoint]);
+        $logger = $this->client->config()->logger;
+        $logger->info('Creating webhook', [
+            'endpoint' => self::maskEndpoint($endpoint),
+            'failure_threshold' => $failureThreshold,
+        ]);
+        $response = $this->request(
+            'POST',
+            '/webhook',
+            self::compactOrNull(['failure_threshold' => $failureThreshold]),
+            ['endpoint' => $endpoint],
+        );
+        if ($failureThreshold !== null && $response->statusCode === 201) {
+            $logger->warning('Webhook enrolled but its failure threshold was not set', [
+                'endpoint' => self::maskEndpoint($endpoint),
+                'failure_threshold' => $failureThreshold,
+            ]);
+        }
+        return $response;
+    }
+
+    /**
+     * `PATCH /webhook` — update the settings of an enrolled webhook.
+     *
+     * `$endpoint` must match the webhook URL exactly as returned by
+     * {@see list()}. `$failureThreshold` must be 1 or greater; use
+     * {@see deleteFailureThreshold()} to disable failure alerts. The API
+     * rejects a lower value, which surfaces as `InvalidRequestException`.
+     */
+    public function update(string $endpoint, int $failureThreshold): Response
+    {
+        $this->client->config()->logger->info('Updating webhook', [
+            'endpoint' => self::maskEndpoint($endpoint),
+            'failure_threshold' => $failureThreshold,
+        ]);
+        return $this->request(
+            'PATCH',
+            '/webhook',
+            ['failure_threshold' => $failureThreshold],
+            ['endpoint' => $endpoint],
+        );
+    }
+
+    /**
+     * `DELETE /webhook/failure-threshold` — disable failure alerts for an
+     * enrolled webhook. The webhook stays enrolled and keeps receiving events.
+     */
+    public function deleteFailureThreshold(string $endpoint): Response
+    {
+        $this->client->config()->logger->info('Deleting webhook failure threshold', [
+            'endpoint' => self::maskEndpoint($endpoint),
+        ]);
+        return $this->request('DELETE', '/webhook/failure-threshold', null, ['endpoint' => $endpoint]);
+    }
+
+    /**
+     * Webhook URLs often carry credentials in the userinfo, path or query,
+     * so only the scheme and host are logged.
+     */
+    private static function maskEndpoint(string $endpoint): string
+    {
+        $parts = parse_url($endpoint);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
+            return 'unparseable endpoint';
+        }
+        $port = isset($parts['port']) ? ':' . $parts['port'] : '';
+        return $parts['scheme'] . '://' . $parts['host'] . $port;
     }
 
     /**
