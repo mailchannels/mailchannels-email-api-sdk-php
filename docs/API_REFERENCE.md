@@ -4,9 +4,9 @@ This reference is generated from public class signatures and PHPDoc blocks in `s
 
 For task-oriented examples, start with the [README](../README.md). This file is the formal public surface reference.
 
-- SDK version: `2.2.1`
+- SDK version: `2.3.0`
 - Top-level exports: `101`
-- Documented public methods: `225`
+- Documented public methods: `227`
 
 ## Top-Level Exports
 
@@ -1922,12 +1922,20 @@ public function batches(
 
 ```php
 public function create(
-    string $endpoint
+    string $endpoint,
+    ?int $failureThreshold = null
 ): MailChannels\Response
 ```
 
+`$failureThreshold` is the number of consecutive failed deliveries before a failure alert is triggered. Omit it to leave alerts disabled.
+
+The API answers 201 instead of 204 when the webhook was enrolled but
+the threshold could not be set. The SDK logs a warning in that case;
+check `$response->statusCode` and call {@see update()} to set it.
+
 **Parameters:**
 - `$endpoint` (`string`)
+- `$failureThreshold` (`?int`)
 
 **Returns:** `MailChannels\Response`
 
@@ -1936,6 +1944,21 @@ public function create(
 ```php
 public function deleteAll(): MailChannels\Response
 ```
+
+**Returns:** `MailChannels\Response`
+
+#### `deleteFailureThreshold()`
+
+```php
+public function deleteFailureThreshold(
+    string $endpoint
+): MailChannels\Response
+```
+
+`DELETE /webhook/failure-threshold` — disable failure alerts for an enrolled webhook. The webhook stays enrolled and keeps receiving events.
+
+**Parameters:**
+- `$endpoint` (`string`)
 
 **Returns:** `MailChannels\Response`
 
@@ -1976,6 +1999,28 @@ public function resendBatch(
 - `$batchId` (`int`)
 
 **Returns:** `MailChannels\Response\WebhookResendResponse`
+
+#### `update()`
+
+```php
+public function update(
+    string $endpoint,
+    int $failureThreshold
+): MailChannels\Response
+```
+
+`PATCH /webhook` — update the settings of an enrolled webhook.
+
+`$endpoint` must match the webhook URL exactly as returned by
+{@see list()}. `$failureThreshold` must be 1 or greater; use
+{@see deleteFailureThreshold()} to disable failure alerts. The API
+rejects a lower value, which surfaces as `InvalidRequestException`.
+
+**Parameters:**
+- `$endpoint` (`string`)
+- `$failureThreshold` (`int`)
+
+**Returns:** `MailChannels\Response`
 
 #### `validate()`
 
@@ -3925,18 +3970,21 @@ Plain value object — not a `Response` subclass.
 
 ### Public Properties
 
+- `readonly ?int $failureThreshold`
 - `readonly ?string $webhook`
 
 ### Constructor
 
 ```php
 public function __construct(
-    ?string $webhook = null
+    ?string $webhook = null,
+    ?int $failureThreshold = null
 )
 ```
 
 **Parameters:**
 - `$webhook` (`?string`)
+- `$failureThreshold` (`?int`)
 
 ### Methods
 
@@ -4116,7 +4164,7 @@ _final class_
 
 ### Constants
 
-- `VERSION = '2.2.1'`
+- `VERSION = '2.3.0'`
 
 ### Methods
 

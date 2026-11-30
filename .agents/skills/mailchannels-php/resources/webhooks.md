@@ -19,6 +19,43 @@ The endpoint URL must be a valid `http` or `https` URL (validated
 client-side before the request is sent); anything else throws
 `ValidationException` with code `InvalidWebhookEndpoint`.
 
+## Failure Alerts
+
+A webhook's failure threshold is the number of consecutive failed
+deliveries before MailChannels triggers a failure alert. No threshold means
+alerts are disabled; `1` alerts on every failure.
+
+```php
+$endpoint = 'https://example.com/mailchannels/events';
+
+$client->webhooks->create($endpoint, failureThreshold: 5);  // set at enrollment
+$client->webhooks->update($endpoint, failureThreshold: 10); // change it later
+$client->webhooks->deleteFailureThreshold($endpoint);       // disable alerts
+```
+
+- `update()` requires a `failureThreshold` of 1 or greater. To disable
+  alerts call `deleteFailureThreshold()`, not `update($endpoint, 0)`.
+- `$endpoint` must match the enrolled URL exactly as `list()` returns it;
+  an unknown endpoint throws `NotFoundException`.
+- `deleteFailureThreshold()` only removes the threshold. The webhook stays
+  enrolled and keeps receiving events.
+- `create()` on an already-enrolled customer throws `ConflictException`; it
+  never changes the threshold. Use `update()` for that.
+- `create($endpoint, failureThreshold: ...)` can enroll the webhook without
+  setting the threshold: the API answers 201 instead of 204. The SDK logs
+  a warning; check `$response->statusCode` and call `update()` if it is 201.
+- SDK log lines for these calls carry only the scheme and host of the
+  endpoint, because webhook URLs often contain credentials.
+
+Read the current value from `list()`; `failureThreshold` is `null` when
+alerts are disabled:
+
+```php
+foreach ($client->webhooks->list()->webhooks ?? [] as $sub) {
+    echo $sub->webhook . ': ' . ($sub->failureThreshold ?? 'no alerts') . "\n";
+}
+```
+
 ## Validate
 
 `$client->webhooks->validate()` sends a synthetic test request to **every**

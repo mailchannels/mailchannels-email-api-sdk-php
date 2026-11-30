@@ -6,7 +6,7 @@
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4.svg)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-> Built and tested against Email API 1.7.1 (base path `/tx/v1`, spec at
+> Built and tested against Email API 1.9.0 (base path `/tx/v1`, spec at
 > [docs.mailchannels.com/email-api.yaml](https://docs.mailchannels.com/email-api.yaml)).
 
 `mailchannels/mailchannels-php` is the official PHP SDK for the
@@ -252,7 +252,15 @@ $client->suppressions->create([
 $client->usage->retrieve();
 
 // Webhooks
-$client->webhooks->create('https://your-app.example.com/hooks/mailchannels');
+$endpoint = 'https://your-app.example.com/hooks/mailchannels';
+// Alert after 5 consecutive failed deliveries; omit failureThreshold for no alerts.
+// A 201 status means the webhook was enrolled but the threshold was not set.
+$created = $client->webhooks->create($endpoint, failureThreshold: 5);
+if ($created->statusCode === 201) {
+    $client->webhooks->update($endpoint, failureThreshold: 5);
+}
+$client->webhooks->update($endpoint, failureThreshold: 10);
+$client->webhooks->deleteFailureThreshold($endpoint);
 $client->webhooks->validate();
 ```
 

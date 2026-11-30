@@ -18,6 +18,7 @@ use MailChannels\Exception\ValidationException;
 use MailChannels\Response;
 use MailChannels\Tests\Support\Fixtures;
 use MailChannels\Tests\Support\MockHttpClient;
+use MailChannels\Tests\Support\RecordingLogger;
 use PHPUnit\Framework\TestCase;
 
 final class ResourcesTest extends TestCase
@@ -493,6 +494,251 @@ final class ResourcesTest extends TestCase
             'endpoint=https%3A%2F%2Fhooks.example.com%2Fmc',
             $http->lastRequest()->getUri()->getQuery(),
         );
+    }
+
+    public function testWebhooksCreateSendsNoBodyWithoutFailureThreshold(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $client->webhooks->create('https://hooks.example.com/mc');
+
+        $req = $http->lastRequest();
+        $this->assertSame('POST', $req->getMethod());
+        $this->assertSame('/tx/v1/webhook', $req->getUri()->getPath());
+        $this->assertSame('', (string) $req->getBody());
+    }
+
+    public function testWebhooksCreateSendsFailureThresholdInBody(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $response = $client->webhooks->create('https://hooks.example.com/mc', failureThreshold: 5);
+
+        $req = $http->lastRequest();
+        $this->assertSame('POST', $req->getMethod());
+        $this->assertSame('endpoint=https%3A%2F%2Fhooks.example.com%2Fmc', $req->getUri()->getQuery());
+        $this->assertSame(['failure_threshold' => 5], $http->lastJson());
+        $this->assertSame(204, $response->statusCode);
+    }
+
+    public function testWebhooksCreateSendsZeroFailureThreshold(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $client->webhooks->create('https://hooks.example.com/mc', failureThreshold: 0);
+        $this->assertSame(['failure_threshold' => 0], $http->lastJson());
+    }
+
+    public function testWebhooksCreateSurfaces201WhenThresholdWasNotSet(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(201, null));
+        $client = Fixtures::client($http);
+        $response = $client->webhooks->create('https://hooks.example.com/mc', failureThreshold: 5);
+        $this->assertSame(201, $response->statusCode);
+    }
+
+    public function testWebhooksCreateThrowsConflictWhenAlreadyEnrolled(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(409, null));
+        $client = Fixtures::client($http);
+        $this->expectException(\MailChannels\Exception\ConflictException::class);
+        $client->webhooks->create('https://hooks.example.com/mc', failureThreshold: 5);
+    }
+
+    public function testWebhooksUpdatePatchesFailureThreshold(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $response = $client->webhooks->update('https://hooks.example.com/mc?a=1&b=2', 10);
+
+        $req = $http->lastRequest();
+        $this->assertSame('PATCH', $req->getMethod());
+        $this->assertSame('/tx/v1/webhook', $req->getUri()->getPath());
+        $this->assertSame(
+            'endpoint=https%3A%2F%2Fhooks.example.com%2Fmc%3Fa%3D1%26b%3D2',
+            $req->getUri()->getQuery(),
+        );
+        $this->assertSame(['failure_threshold' => 10], $http->lastJson());
+        $this->assertTrue($req->hasHeader('X-Api-Key'));
+        $this->assertSame(204, $response->statusCode);
+    }
+
+    public function testWebhooksUpdateThrowsNotFoundForUnknownEndpoint(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(404, null));
+        $client = Fixtures::client($http);
+        $this->expectException(\MailChannels\Exception\NotFoundException::class);
+        $client->webhooks->update('https://hooks.example.com/unknown', 3);
+    }
+
+    public function testWebhooksUpdateSendsThresholdBelowOneAndSurfacesTheApiRejection(): void
+    {
+        $http = (new MockHttpClient())->queue(
+            Fixtures::jsonResponse(400, ['errors' => ['failure_threshold must be an integer of 1 or more']])
+        );
+        $client = Fixtures::client($http);
+
+        try {
+            $client->webhooks->update('https://hooks.example.com/mc', 0);
+            $this->fail('Expected InvalidRequestException');
+        } catch (InvalidRequestException $e) {
+            $this->assertSame(400, $e->getStatusCode());
+            $this->assertStringContainsString('failure_threshold must be an integer of 1 or more', $e->getMessage());
+        }
+        $this->assertSame(['failure_threshold' => 0], $http->lastJson());
+    }
+
+    public function testWebhooksCreateWarnsWhenThresholdWasRequestedButNotSet(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(201, null));
+        $logger = new RecordingLogger();
+        $client = self::webhookClientWithLogger($http, $logger);
+
+        $client->webhooks->create('https://user:pw@hooks.example.com/mc?token=SECRET', failureThreshold: 5);
+
+        $warnings = self::recordsAtLevel($logger, 'warning');
+        $this->assertCount(1, $warnings);
+        $this->assertSame('Webhook enrolled but its failure threshold was not set', $warnings[0]['message']);
+        $this->assertSame(
+            ['endpoint' => 'https://hooks.example.com', 'failure_threshold' => 5],
+            $warnings[0]['context'],
+        );
+    }
+
+    public function testWebhooksCreateDoesNotWarnWhenThresholdWasSet(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $logger = new RecordingLogger();
+        $client = self::webhookClientWithLogger($http, $logger);
+
+        $client->webhooks->create('https://hooks.example.com/mc', failureThreshold: 5);
+
+        $this->assertSame([], self::recordsAtLevel($logger, 'warning'));
+    }
+
+    public function testWebhooksCreateDoesNotWarnOn201WhenNoThresholdWasRequested(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(201, null));
+        $logger = new RecordingLogger();
+        $client = self::webhookClientWithLogger($http, $logger);
+
+        $client->webhooks->create('https://hooks.example.com/mc');
+
+        $this->assertSame([], self::recordsAtLevel($logger, 'warning'));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function maskedEndpointProvider(): array
+    {
+        return [
+            'path and query' => ['https://hooks.example.com/mc/SECRET?token=SECRET', 'https://hooks.example.com'],
+            'userinfo' => ['https://user:pw@hooks.example.com/mc', 'https://hooks.example.com'],
+            'port' => ['http://hooks.example.com:8443/mc', 'http://hooks.example.com:8443'],
+            'host only' => ['https://hooks.example.com', 'https://hooks.example.com'],
+            'no scheme' => ['hooks.example.com/mc?token=SECRET', 'unparseable endpoint'],
+            'empty' => ['', 'unparseable endpoint'],
+            'malformed' => ['http:///SECRET', 'unparseable endpoint'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('maskedEndpointProvider')]
+    public function testWebhooksUpdateAndDeleteThresholdLogOnlySchemeAndHost(string $endpoint, string $masked): void
+    {
+        $http = (new MockHttpClient())
+            ->queue(Fixtures::jsonResponse(204, null))
+            ->queue(Fixtures::jsonResponse(204, null));
+        $logger = new RecordingLogger();
+        $client = self::webhookClientWithLogger($http, $logger);
+
+        $client->webhooks->update($endpoint, 3);
+        $client->webhooks->deleteFailureThreshold($endpoint);
+
+        $info = self::recordsAtLevel($logger, 'info');
+        $this->assertCount(2, $info);
+        $this->assertSame('Updating webhook', $info[0]['message']);
+        $this->assertSame(['endpoint' => $masked, 'failure_threshold' => 3], $info[0]['context']);
+        $this->assertSame('Deleting webhook failure threshold', $info[1]['message']);
+        $this->assertSame(['endpoint' => $masked], $info[1]['context']);
+        $this->assertSame(
+            [
+                ['method' => 'PATCH', 'url' => 'https://api.example.test/tx/v1/webhook?endpoint=REDACTED'],
+                [
+                    'method' => 'DELETE',
+                    'url' => 'https://api.example.test/tx/v1/webhook/failure-threshold?endpoint=REDACTED',
+                ],
+            ],
+            array_column(self::recordsAtLevel($logger, 'debug'), 'context'),
+        );
+        $this->assertCount(4, $logger->records);
+    }
+
+    public function testWebhooksCreateLogsOnlySchemeAndHost(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $logger = new RecordingLogger();
+        $client = self::webhookClientWithLogger($http, $logger);
+
+        $client->webhooks->create('https://user:pw@hooks.example.com/mc?token=SECRET');
+
+        $info = self::recordsAtLevel($logger, 'info');
+        $this->assertCount(1, $info);
+        $this->assertSame(
+            ['endpoint' => 'https://hooks.example.com', 'failure_threshold' => null],
+            $info[0]['context'],
+        );
+        $this->assertSame(
+            [['method' => 'POST', 'url' => 'https://api.example.test/tx/v1/webhook?endpoint=REDACTED']],
+            array_column(self::recordsAtLevel($logger, 'debug'), 'context'),
+        );
+        $this->assertCount(2, $logger->records);
+    }
+
+    private static function webhookClientWithLogger(MockHttpClient $http, RecordingLogger $logger): \MailChannels\Client
+    {
+        $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
+        return new \MailChannels\Client(
+            apiKey: 'mc-test',
+            baseUrl: 'https://api.example.test/tx/v1',
+            httpClient: $http,
+            requestFactory: $factory,
+            streamFactory: $factory,
+            logger: $logger,
+        );
+    }
+
+    /**
+     * @return list<array{level: string, message: string, context: array<string, mixed>}>
+     */
+    private static function recordsAtLevel(RecordingLogger $logger, string $level): array
+    {
+        return array_values(array_filter(
+            $logger->records,
+            static fn (array $r): bool => $r['level'] === $level,
+        ));
+    }
+
+    public function testWebhooksDeleteFailureThreshold(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $response = $client->webhooks->deleteFailureThreshold('https://hooks.example.com/mc');
+
+        $req = $http->lastRequest();
+        $this->assertSame('DELETE', $req->getMethod());
+        $this->assertSame('/tx/v1/webhook/failure-threshold', $req->getUri()->getPath());
+        $this->assertSame('endpoint=https%3A%2F%2Fhooks.example.com%2Fmc', $req->getUri()->getQuery());
+        $this->assertSame('', (string) $req->getBody());
+        $this->assertSame(204, $response->statusCode);
+    }
+
+    public function testWebhooksDeleteFailureThresholdThrowsNotFoundForUnknownEndpoint(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(404, null));
+        $client = Fixtures::client($http);
+        $this->expectException(\MailChannels\Exception\NotFoundException::class);
+        $client->webhooks->deleteFailureThreshold('https://hooks.example.com/unknown');
     }
 
     public function testWebhooksDeleteAllUsesDeleteMethod(): void

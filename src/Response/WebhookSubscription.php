@@ -19,6 +19,8 @@ final class WebhookSubscription implements JsonSerializable
 {
     public function __construct(
         public readonly ?string $webhook = null,
+        /** Consecutive failed deliveries before a failure alert; null when alerts are disabled. */
+        public readonly ?int $failureThreshold = null,
     ) {
     }
 
@@ -31,12 +33,20 @@ final class WebhookSubscription implements JsonSerializable
     {
         return new self(
             webhook: ResponseValidator::asNullableString($data, 'webhook'),
+            failureThreshold: ResponseValidator::asNullableInt($data, 'failure_threshold'),
         );
     }
 
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {
-        return $this->webhook === null ? [] : ['webhook' => $this->webhook];
+        $out = [];
+        if ($this->webhook !== null) {
+            $out['webhook'] = $this->webhook;
+        }
+        if ($this->failureThreshold !== null) {
+            $out['failure_threshold'] = $this->failureThreshold;
+        }
+        return $out;
     }
 }
