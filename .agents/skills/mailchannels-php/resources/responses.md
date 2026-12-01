@@ -38,8 +38,8 @@ Every endpoint's response shape is documented in its domain resource file. This 
 | `UsageResponse` | `usage->retrieve()`, `subAccounts->retrieveUsage()` | `totalUsage`, `periodStartDate`, `periodEndDate` | [metrics-and-usage](metrics-and-usage.md) |
 | `MetricsVolumeResponse` etc. | `metrics->volume()` etc. | `buckets` (time-series), totals via `data` | [metrics-and-usage](metrics-and-usage.md) |
 | `SuppressionListResponse` | `suppressions->list()`, `suppressions->create()` | `data['suppression_entries']` | [suppressions](suppressions.md) |
-| `WebhookListResponse` | `webhooks->list()` | `subscriptions` | [webhooks](webhooks.md) |
-| `WebhookBatchListResponse` | `webhooks->batches()` | `batches` (`list<WebhookBatch>`) | [webhooks](webhooks.md) |
+| `WebhookListResponse` | `webhooks->list()` | `webhooks` (`list<WebhookSubscription>`) | [webhooks](webhooks.md) |
+| `WebhookBatchListResponse` | `webhooks->batches()` | `webhookBatches` (`list<WebhookBatch>`) | [webhooks](webhooks.md) |
 | `WebhookValidationResultsResponse` | `webhooks->validate()` | `results` | [webhooks](webhooks.md) |
 | `WebhookResendResponse` | `webhooks->resendBatch()` | `webhookStatusCode`, `durationInMs`, `batchId`, `eventCount` | [webhooks](webhooks.md) |
 | `WebhookPublicKeyResponse` | `webhooks->publicKey()` | `$response->get('key')` or `$response['key']` | [webhooks](webhooks.md) |

@@ -42,6 +42,32 @@ final class WebhookResponsesTest extends TestCase
         $this->assertSame('https://example.com/hook2', $typed->webhooks[1]->webhook);
     }
 
+    public function testListResponseExtractsFailureThreshold(): void
+    {
+        $body = [
+            'data' => [
+                ['webhook' => 'https://example.com/hook1', 'failure_threshold' => 5],
+                ['webhook' => 'https://example.com/hook2', 'failure_threshold' => null],
+                ['webhook' => 'https://example.com/hook3'],
+            ],
+        ];
+
+        $typed = new WebhookListResponse(new Response(data: $body, statusCode: 200));
+
+        $this->assertNotNull($typed->webhooks);
+        $this->assertSame(5, $typed->webhooks[0]->failureThreshold);
+        $this->assertNull($typed->webhooks[1]->failureThreshold);
+        $this->assertNull($typed->webhooks[2]->failureThreshold);
+    }
+
+    public function testListResponseRejectsNonIntFailureThreshold(): void
+    {
+        $body = ['data' => [['webhook' => 'https://example.com/hook', 'failure_threshold' => '5']]];
+
+        $this->expectException(\MailChannels\Exception\ResponseValidationException::class);
+        new WebhookListResponse(new Response(data: $body, statusCode: 200));
+    }
+
     public function testListResponseLeavesWebhooksNullWhenBodyEmpty(): void
     {
         $typed = new WebhookListResponse(new Response(data: [], statusCode: 200));
@@ -232,6 +258,20 @@ final class WebhookResponsesTest extends TestCase
     {
         $sub = new WebhookSubscription(webhook: 'https://example.com/hook');
         $this->assertSame(['webhook' => 'https://example.com/hook'], $sub->jsonSerialize());
+    }
+
+    public function testWebhookSubscriptionJsonSerializeIncludesFailureThreshold(): void
+    {
+        $sub = new WebhookSubscription(webhook: 'https://example.com/hook', failureThreshold: 3);
+        $this->assertSame(
+            ['webhook' => 'https://example.com/hook', 'failure_threshold' => 3],
+            $sub->jsonSerialize(),
+        );
+    }
+
+    public function testWebhookSubscriptionJsonSerializeEmptyWhenAllNull(): void
+    {
+        $this->assertSame([], (new WebhookSubscription())->jsonSerialize());
     }
 
     public function testWebhookBatchDurationJsonSerialize(): void

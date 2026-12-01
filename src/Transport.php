@@ -127,7 +127,9 @@ final class Transport
 
         $this->config->logger->debug('MailChannels request', [
             'method' => $method,
-            'url' => (string) $uri,
+            'url' => isset($query['endpoint'])
+                ? $this->buildUri($path, array_replace($query, ['endpoint' => 'REDACTED']))
+                : $uri,
         ]);
 
         try {

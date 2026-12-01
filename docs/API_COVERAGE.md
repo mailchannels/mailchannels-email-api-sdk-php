@@ -40,10 +40,12 @@ method. The table below maps each endpoint to its SDK call.
 | GET    | `/suppression-list`                                 | `$client->suppressions->list(...)`                  |
 | DELETE | `/suppression-list/recipients/{recipient}`          | `$client->suppressions->delete($recipient)`         |
 | GET    | `/usage`                                            | `$client->usage->retrieve()`                        |
-| POST   | `/webhook`                                          | `$client->webhooks->create($endpoint)`              |
+| POST   | `/webhook`                                          | `$client->webhooks->create($endpoint, $failureThreshold)` |
 | GET    | `/webhook`                                          | `$client->webhooks->list()`                         |
+| PATCH  | `/webhook`                                          | `$client->webhooks->update($endpoint, $failureThreshold)` |
 | DELETE | `/webhook`                                          | `$client->webhooks->deleteAll()`                    |
+| DELETE | `/webhook/failure-threshold`                        | `$client->webhooks->deleteFailureThreshold($endpoint)` |
 | GET    | `/webhook-batch`                                    | `$client->webhooks->batches(...)`                   |
-| POST   | `/webhook-batch/{batch_id}/resend`                  | `$client->webhooks->resendBatch($id, $handle)`      |
+| POST   | `/webhook-batch/{batch_id}/resend`                  | `$client->webhooks->resendBatch($batchId)`           |
 | GET    | `/webhook/public-key`                               | `$client->webhooks->publicKey($keyId)`              |
 | POST   | `/webhook/validate`                                 | `$client->webhooks->validate()`                     |

@@ -22,24 +22,33 @@ if (!is_string($apiKey) || $apiKey === '' || !is_string($endpoint) || $endpoint 
 
 $client = new Client(apiKey: $apiKey);
 
-// 1) Enroll a webhook endpoint.
-$created = $client->webhooks->create($endpoint);
+// 1) Enroll a webhook endpoint, alerting after 5 consecutive failed
+//    deliveries. Omit failureThreshold to leave failure alerts disabled.
+$created = $client->webhooks->create($endpoint, failureThreshold: 5);
 echo "Enrolled webhook:\n";
 print_r($created->toArray());
+if ($created->statusCode === 201) {
+    // 201 means the webhook is enrolled but the threshold was not set.
+    echo "Failure threshold was not set at enrollment; setting it now.\n";
+}
 
-// 2) List enrolled webhooks.
+// 2) Change the failure threshold on the enrolled webhook. To disable
+//    alerts again, call $client->webhooks->deleteFailureThreshold($endpoint).
+$client->webhooks->update($endpoint, failureThreshold: 10);
+
+// 3) List enrolled webhooks and their failure thresholds.
 $all = $client->webhooks->list();
 echo "\nEnrolled webhooks:\n";
 print_r($all->toArray());
 
-// 3) Trigger a validation event to confirm the endpoint round-trips signed
+// 4) Trigger a validation event to confirm the endpoint round-trips signed
 //    notifications. Useful right after enrollment or after deploying changes
 //    to your receiver.
 $validation = $client->webhooks->validate(requestId: 'example_validation');
 echo "\nValidation kicked off:\n";
 print_r($validation->toArray());
 
-// 4) Look at recent batches that failed delivery (4xx / 5xx / no_response),
+// 5) Look at recent batches that failed delivery (4xx / 5xx / no_response),
 //    then resend the first one if any are found.
 $failed = $client->webhooks->batches(
     statuses: [
