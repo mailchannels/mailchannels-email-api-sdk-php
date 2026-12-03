@@ -66,6 +66,7 @@ final class ResourcesTest extends TestCase
             'delete' => fn (): Response => $client->subAccounts->delete('Tenant-42'),
             'apiKeysCreate' => fn (): Response => $client->subAccounts->apiKeys->create('Tenant-42'),
             'apiKeysList' => fn (): Response => $client->subAccounts->apiKeys->list('Tenant-42'),
+            'apiKeysUpdate' => fn (): Response => $client->subAccounts->apiKeys->update('Tenant-42', 1, false),
             'apiKeysDelete' => fn (): Response => $client->subAccounts->apiKeys->delete('Tenant-42', 1),
             'smtpPasswordsCreate' => fn (): Response => $client->subAccounts->smtpPasswords->create('Tenant-42'),
             'smtpPasswordsList' => fn (): Response => $client->subAccounts->smtpPasswords->list('Tenant-42'),
@@ -459,6 +460,83 @@ final class ResourcesTest extends TestCase
         );
     }
 
+    /** @return array<string, array{bool}> */
+    public static function apiKeyEnabledProvider(): array
+    {
+        return ['disable' => [false], 'enable' => [true]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('apiKeyEnabledProvider')]
+    public function testSubAccountApiKeyUpdatePatchesEnabled(bool $enabled): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $response = $client->subAccounts->apiKeys->update('tenant42', 7, $enabled);
+
+        $req = $http->lastRequest();
+        $this->assertSame('PATCH', $req->getMethod());
+        $this->assertSame('/tx/v1/sub-account/tenant42/api-key/7', $req->getUri()->getPath());
+        $this->assertSame('', $req->getUri()->getQuery());
+        $this->assertSame(['enabled' => $enabled], $http->lastJson());
+        $this->assertTrue($req->hasHeader('X-Api-Key'));
+        $this->assertSame(204, $response->statusCode);
+    }
+
+    public function testSubAccountApiKeyUpdateEncodesKeyIdPathSegment(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $client = Fixtures::client($http);
+        $client->subAccounts->apiKeys->update('tenant42', 'key #1/2%3', false);
+
+        $this->assertSame(
+            '/tx/v1/sub-account/tenant42/api-key/key%20%231%2F2%253',
+            $http->lastRequest()->getUri()->getPath(),
+        );
+    }
+
+    public function testSubAccountApiKeyUpdateThrowsNotFoundForUnknownKey(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(404, null));
+        $client = Fixtures::client($http);
+        $this->expectException(\MailChannels\Exception\NotFoundException::class);
+        $client->subAccounts->apiKeys->update('tenant42', 999, false);
+    }
+
+    public function testSubAccountApiKeyUpdateSendsNonNumericKeyIdAndSurfacesTheApiRejection(): void
+    {
+        $http = (new MockHttpClient())->queue(
+            Fixtures::jsonResponse(400, ['errors' => ['The id parameter must be a positive integer, got not-a-number']])
+        );
+        $client = Fixtures::client($http);
+
+        try {
+            $client->subAccounts->apiKeys->update('tenant42', 'not-a-number', true);
+            $this->fail('Expected InvalidRequestException');
+        } catch (InvalidRequestException $e) {
+            $this->assertSame(400, $e->getStatusCode());
+            $this->assertStringContainsString('The id parameter must be a positive integer', $e->getMessage());
+        }
+        $this->assertSame(
+            '/tx/v1/sub-account/tenant42/api-key/not-a-number',
+            $http->lastRequest()->getUri()->getPath(),
+        );
+        $this->assertSame(['enabled' => true], $http->lastJson());
+    }
+
+    public function testSubAccountApiKeyUpdateLogsHandleKeyIdAndEnabled(): void
+    {
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
+        $logger = new RecordingLogger();
+        $client = self::clientWithLogger($http, $logger);
+
+        $client->subAccounts->apiKeys->update('tenant42', 7, false);
+
+        $info = self::recordsAtLevel($logger, 'info');
+        $this->assertCount(1, $info);
+        $this->assertSame('Updating sub-account API key', $info[0]['message']);
+        $this->assertSame(['handle' => 'tenant42', 'key_id' => 7, 'enabled' => false], $info[0]['context']);
+    }
+
     public function testSubAccountSmtpPasswordDeleteEncodesPasswordIdPathSegment(): void
     {
         $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(200, []));
@@ -592,7 +670,7 @@ final class ResourcesTest extends TestCase
     {
         $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(201, null));
         $logger = new RecordingLogger();
-        $client = self::webhookClientWithLogger($http, $logger);
+        $client = self::clientWithLogger($http, $logger);
 
         $client->webhooks->create('https://user:pw@hooks.example.com/mc?token=SECRET', failureThreshold: 5);
 
@@ -609,7 +687,7 @@ final class ResourcesTest extends TestCase
     {
         $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
         $logger = new RecordingLogger();
-        $client = self::webhookClientWithLogger($http, $logger);
+        $client = self::clientWithLogger($http, $logger);
 
         $client->webhooks->create('https://hooks.example.com/mc', failureThreshold: 5);
 
@@ -620,7 +698,7 @@ final class ResourcesTest extends TestCase
     {
         $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(201, null));
         $logger = new RecordingLogger();
-        $client = self::webhookClientWithLogger($http, $logger);
+        $client = self::clientWithLogger($http, $logger);
 
         $client->webhooks->create('https://hooks.example.com/mc');
 
@@ -650,7 +728,7 @@ final class ResourcesTest extends TestCase
             ->queue(Fixtures::jsonResponse(204, null))
             ->queue(Fixtures::jsonResponse(204, null));
         $logger = new RecordingLogger();
-        $client = self::webhookClientWithLogger($http, $logger);
+        $client = self::clientWithLogger($http, $logger);
 
         $client->webhooks->update($endpoint, 3);
         $client->webhooks->deleteFailureThreshold($endpoint);
@@ -678,7 +756,7 @@ final class ResourcesTest extends TestCase
     {
         $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(204, null));
         $logger = new RecordingLogger();
-        $client = self::webhookClientWithLogger($http, $logger);
+        $client = self::clientWithLogger($http, $logger);
 
         $client->webhooks->create('https://user:pw@hooks.example.com/mc?token=SECRET');
 
@@ -695,7 +773,7 @@ final class ResourcesTest extends TestCase
         $this->assertCount(2, $logger->records);
     }
 
-    private static function webhookClientWithLogger(MockHttpClient $http, RecordingLogger $logger): \MailChannels\Client
+    private static function clientWithLogger(MockHttpClient $http, RecordingLogger $logger): \MailChannels\Client
     {
         $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
         return new \MailChannels\Client(

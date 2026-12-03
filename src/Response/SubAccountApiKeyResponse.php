@@ -12,9 +12,8 @@ use MailChannels\Response;
  * returns a single `APIKey` object directly as the response body.
  * Exposes that as `$apiKey`.
  *
- * `$apiKey->key` contains the raw key string returned by the create
- * endpoint — treat it as a credential. The list endpoint omits the
- * secret material.
+ * `$apiKey->key` contains the full key string — treat it as a
+ * credential. It is not returned again.
  */
 final class SubAccountApiKeyResponse extends Response
 {

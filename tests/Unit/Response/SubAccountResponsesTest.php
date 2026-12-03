@@ -81,30 +81,64 @@ final class SubAccountResponsesTest extends TestCase
 
     public function testApiKeyCreateResponseExtractsTypedFields(): void
     {
-        $body = ['id' => 42, 'key' => 'mc-secret-12345'];
+        $body = ['id' => 42, 'key' => 'mc-secret-12345', 'enabled' => true];
 
         $typed = new SubAccountApiKeyResponse(new Response(data: $body, statusCode: 201));
 
         $this->assertInstanceOf(SubAccountApiKey::class, $typed->apiKey);
         $this->assertSame(42, $typed->apiKey->id);
         $this->assertSame('mc-secret-12345', $typed->apiKey->key);
+        $this->assertTrue($typed->apiKey->enabled);
+    }
+
+    public function testApiKeyCreateResponseLeavesEnabledNullWhenAbsent(): void
+    {
+        $typed = new SubAccountApiKeyResponse(new Response(data: ['id' => 42, 'key' => 'mc-secret'], statusCode: 201));
+
+        $this->assertNotNull($typed->apiKey);
+        $this->assertNull($typed->apiKey->enabled);
     }
 
     public function testApiKeyListResponseExtractsTypedEntries(): void
     {
         $body = [
             'data' => [
-                ['id' => 1, 'key' => null],  // list endpoint typically omits the secret
-                ['id' => 2, 'key' => null],
+                ['id' => 1, 'key' => '****abcd', 'enabled' => true],
+                ['id' => 2, 'key' => '****efgh', 'enabled' => false],
+                ['id' => 3, 'key' => null],
             ],
         ];
 
         $typed = new SubAccountApiKeyListResponse(new Response(data: $body, statusCode: 200));
 
         $this->assertNotNull($typed->apiKeys);
-        $this->assertCount(2, $typed->apiKeys);
+        $this->assertCount(3, $typed->apiKeys);
         $this->assertSame(1, $typed->apiKeys[0]->id);
-        $this->assertNull($typed->apiKeys[0]->key);
+        $this->assertSame('****abcd', $typed->apiKeys[0]->key);
+        $this->assertTrue($typed->apiKeys[0]->enabled);
+        $this->assertSame(2, $typed->apiKeys[1]->id);
+        $this->assertSame('****efgh', $typed->apiKeys[1]->key);
+        $this->assertFalse($typed->apiKeys[1]->enabled);
+        $this->assertSame(3, $typed->apiKeys[2]->id);
+        $this->assertNull($typed->apiKeys[2]->key);
+        $this->assertNull($typed->apiKeys[2]->enabled);
+    }
+
+    /** @return array<string, array{mixed}> */
+    public static function nonBoolEnabledProvider(): array
+    {
+        return ['string' => ['true'], 'int' => [1], 'zero' => [0], 'array' => [[]]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('nonBoolEnabledProvider')]
+    public function testApiKeyListResponseRejectsWrongTypeEnabledInsideEntry(mixed $enabled): void
+    {
+        $this->expectException(ResponseValidationException::class);
+        $this->expectExceptionMessage("Response field 'enabled' must be a bool");
+        new SubAccountApiKeyListResponse(new Response(
+            data: ['data' => [['id' => 1, 'enabled' => $enabled]]],
+            statusCode: 200,
+        ));
     }
 
     public function testApiKeyListResponseRejectsWrongTypeIdInsideEntry(): void
@@ -213,6 +247,15 @@ final class SubAccountResponsesTest extends TestCase
     {
         $k = new SubAccountApiKey(id: 42, key: 'mc-secret');
         $this->assertSame(['id' => 42, 'key' => 'mc-secret'], $k->jsonSerialize());
+    }
+
+    public function testSubAccountApiKeyJsonSerializeIncludesEnabledWhenSet(): void
+    {
+        $disabled = new SubAccountApiKey(id: 42, key: '****abcd', enabled: false);
+        $this->assertSame(['id' => 42, 'key' => '****abcd', 'enabled' => false], $disabled->jsonSerialize());
+
+        $enabled = new SubAccountApiKey(id: 43, enabled: true);
+        $this->assertSame(['id' => 43, 'enabled' => true], $enabled->jsonSerialize());
     }
 
     public function testSubAccountSmtpPasswordJsonSerializeRoundTrip(): void
