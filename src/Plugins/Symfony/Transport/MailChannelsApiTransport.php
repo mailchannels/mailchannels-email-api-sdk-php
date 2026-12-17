@@ -72,7 +72,8 @@ class MailChannelsApiTransport extends AbstractTransport
     ];
 
     public function __construct(
-        #[\SensitiveParameter] string $apiKey,
+        #[\SensitiveParameter]
+        string $apiKey,
         private readonly ?string $baseUrl = null,
         ?ClientInterface $httpClient = null,
         ?RequestFactoryInterface $requestFactory = null,
@@ -198,7 +199,7 @@ class MailChannelsApiTransport extends AbstractTransport
             dkimDomain: $stringOptions['dkimDomain'] ?? null,
             dkimPrivateKey: $stringOptions['dkimPrivateKey'] ?? null,
             dkimSelector: $stringOptions['dkimSelector'] ?? null,
-            unsubscribeSettings: $unsubscribeSettings ?: null
+            unsubscribeSettings: $unsubscribeSettings ?: null,
         ), $sendAsync];
     }
 
@@ -210,11 +211,15 @@ class MailChannelsApiTransport extends AbstractTransport
      */
     private function getTo(Email $email, Envelope $envelope): array
     {
-        $copied = array_map(static fn (Address $address): string => $address->getAddress(),
-            array_merge($email->getCc(), $email->getBcc()));
+        $copied = array_map(
+            static fn(Address $address): string => $address->getAddress(),
+            array_merge($email->getCc(), $email->getBcc()),
+        );
 
-        return array_values(array_filter($envelope->getRecipients(),
-            static fn (Address $address): bool => !\in_array($address->getAddress(), $copied, true)));
+        return array_values(array_filter(
+            $envelope->getRecipients(),
+            static fn(Address $address): bool => !\in_array($address->getAddress(), $copied, true),
+        ));
     }
 
     /**
@@ -226,18 +231,23 @@ class MailChannelsApiTransport extends AbstractTransport
      */
     private function withinEnvelope(array $addresses, Envelope $envelope): array
     {
-        $allowed = array_map(static fn (Address $address): string => $address->getAddress(),
-            $envelope->getRecipients());
+        $allowed = array_map(
+            static fn(Address $address): string => $address->getAddress(),
+            $envelope->getRecipients(),
+        );
 
-        return array_values(array_filter($addresses,
-            static fn (Address $address): bool => \in_array($address->getAddress(), $allowed, true)));
+        return array_values(array_filter(
+            $addresses,
+            static fn(Address $address): bool => \in_array($address->getAddress(), $allowed, true),
+        ));
     }
 
     /**
      * @param array<Address> $addresses
      * @return array<EmailAddress>
      */
-    private function toEmailAddressArray(array $addresses): array {
+    private function toEmailAddressArray(array $addresses): array
+    {
         return array_map($this->toEmailAddress(...), $addresses);
     }
 
@@ -363,7 +373,7 @@ class MailChannelsApiTransport extends AbstractTransport
                 content: str_replace("\r\n", '', $attachment->bodyToString()),
                 filename: $filename,
                 type: $contentType,
-                contentId: $contentId
+                contentId: $contentId,
             );
         }
 

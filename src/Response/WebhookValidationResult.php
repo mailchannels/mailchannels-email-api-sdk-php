@@ -25,8 +25,7 @@ final class WebhookValidationResult implements JsonSerializable
         public readonly ?string $webhook = null,
         public readonly ?string $result = null,
         public readonly ?WebhookEndpointResponse $response = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

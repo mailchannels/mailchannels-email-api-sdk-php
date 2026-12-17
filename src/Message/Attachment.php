@@ -13,8 +13,7 @@ final class Attachment implements JsonSerializable
         public readonly string $filename,
         public readonly ?string $type = null,
         public readonly ?string $contentId = null,
-    ) {
-    }
+    ) {}
 
     public static function fromBytes(
         string $data,

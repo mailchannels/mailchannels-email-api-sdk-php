@@ -21,8 +21,7 @@ final class MetricsBucket implements JsonSerializable
     public function __construct(
         public readonly ?int $count = null,
         public readonly ?string $periodStart = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data
@@ -53,7 +52,7 @@ final class MetricsBucket implements JsonSerializable
         if ($raw === null) {
             return null;
         }
-        return array_map(static fn (array $b): self => self::fromArray($b), $raw);
+        return array_map(static fn(array $b): self => self::fromArray($b), $raw);
     }
 
     /** @return array<string, mixed> */

@@ -9,9 +9,7 @@ use MailChannels\Response;
 
 abstract class AbstractResource
 {
-    public function __construct(protected readonly Client $client)
-    {
-    }
+    public function __construct(protected readonly Client $client) {}
 
     /**
      * @param array<string, mixed>|null $jsonBody

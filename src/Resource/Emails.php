@@ -215,7 +215,7 @@ final class Emails extends AbstractResource
         }
         if (is_array($value)) {
             return array_values(array_map(
-                static fn ($item) => EmailAddress::from($item)->toArray(),
+                static fn($item) => EmailAddress::from($item)->toArray(),
                 $value,
             ));
         }

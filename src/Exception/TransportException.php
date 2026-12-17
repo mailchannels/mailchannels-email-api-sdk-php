@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace MailChannels\Exception;
 
-class TransportException extends MailChannelsException
-{
-}
+class TransportException extends MailChannelsException {}

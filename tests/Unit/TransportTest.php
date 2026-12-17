@@ -58,7 +58,7 @@ final class TransportTest extends TestCase
     public function testMapsHttpStatusToException(int $status, string $exceptionClass): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse($status, ['message' => 'error'])
+            Fixtures::jsonResponse($status, ['message' => 'error']),
         );
         $client = Fixtures::client($http);
 
@@ -77,11 +77,9 @@ final class TransportTest extends TestCase
 
     public function testPsr18ClientExceptionBecomesTransportException(): void
     {
-        $clientException = new class('boom') extends \RuntimeException implements ClientExceptionInterface {};
-        $throwingHttp = new class($clientException) implements ClientInterface {
-            public function __construct(private readonly \Throwable $e)
-            {
-            }
+        $clientException = new class ('boom') extends \RuntimeException implements ClientExceptionInterface {};
+        $throwingHttp = new class ($clientException) implements ClientInterface {
+            public function __construct(private readonly \Throwable $e) {}
 
             public function sendRequest(RequestInterface $request): ResponseInterface
             {

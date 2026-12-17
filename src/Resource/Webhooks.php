@@ -144,7 +144,7 @@ final class Webhooks extends AbstractResource
         ?int $offset = null,
     ): WebhookBatchListResponse {
         $resolvedStatuses = $statuses === null ? null : array_map(
-            static fn ($s) => $s instanceof WebhookBatchStatus ? $s->value : (string) $s,
+            static fn($s) => $s instanceof WebhookBatchStatus ? $s->value : (string) $s,
             $statuses,
         );
         $query = self::compactOrNull([

@@ -16,8 +16,7 @@ final class Content implements JsonSerializable
         public readonly string $type,
         public readonly string $value,
         public readonly ?string $templateType = null,
-    ) {
-    }
+    ) {}
 
     public static function plain(string $value): self
     {

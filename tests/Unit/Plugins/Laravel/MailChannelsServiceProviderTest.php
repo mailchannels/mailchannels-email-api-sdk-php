@@ -29,7 +29,7 @@ class MailChannelsServiceProviderTest extends TestCase
 
         $this->app = new MockLaravelApplication();
         $this->app->instance('config', new MockLaravelConfigRepository());
-        $this->app->singleton('mail.manager', static fn (Application $app) => new MailManager($app));
+        $this->app->singleton('mail.manager', static fn(Application $app) => new MailManager($app));
 
         Facade::setFacadeApplication($this->app);
         Facade::clearResolvedInstances();

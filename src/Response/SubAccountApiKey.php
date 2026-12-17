@@ -28,8 +28,7 @@ final class SubAccountApiKey implements JsonSerializable
         public readonly ?int $id = null,
         public readonly ?string $key = null,
         public readonly ?bool $enabled = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

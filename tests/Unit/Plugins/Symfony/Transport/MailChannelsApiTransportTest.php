@@ -98,19 +98,19 @@ class MailChannelsApiTransportTest extends TestCase
             [
                 "to" => [[ "email" => "recipient@example.com", 'name' => 'Recipient']],
                 "cc" => [[ "email" => "cc@example.com" ]],
-                "bcc" => [[ "email" => "bcc@example.com" ]]
-            ]
+                "bcc" => [[ "email" => "bcc@example.com" ]],
+            ],
         ];
         $regularAttachment = [
-                "content" => base64_encode('file contents'),
-                'filename' => 'notes.txt',
-                'type' => 'text/plain',
+            "content" => base64_encode('file contents'),
+            'filename' => 'notes.txt',
+            'type' => 'text/plain',
         ];
         $inlineAttachment = [
-                "content" => base64_encode('file contents 2'),
-                "filename" => 'notes-inline.txt',
-                "type" => 'text/plain',
-                "content_id" => 'notes-inline.txt',
+            "content" => base64_encode('file contents 2'),
+            "filename" => 'notes-inline.txt',
+            "type" => 'text/plain',
+            "content_id" => 'notes-inline.txt',
         ];
         $this->assertSame($expectedPersonalizations, $payload['personalizations']);
         $this->assertSame(["email" => 'reply@example.com'], $payload['reply_to']);
@@ -144,7 +144,7 @@ class MailChannelsApiTransportTest extends TestCase
         $expectedPersonalizations = [
             [
                 "to" => [[ "email" => "recipient@example.com", 'name' => 'Recipient']],
-            ]
+            ],
         ];
         $regularAttachment = [
             "content" => base64_encode('file contents'),
@@ -189,8 +189,8 @@ class MailChannelsApiTransportTest extends TestCase
                 ["email" => "to3@example.net"],
                 ["email" => "to4@example.net"],
                 ["email" => "to5@example.net", "name" => "Other Recipient"],
-                ]
-            ]
+            ],
+            ],
         ];
         $this->assertSame($expectedPayload, $payload['personalizations']);
     }
@@ -221,8 +221,8 @@ class MailChannelsApiTransportTest extends TestCase
                     ["email" => "cc3@example.net"],
                     ["email" => "cc4@example.net"],
                     ["email" => "cc5@example.net", "name" => "Other Recipient"],
-                ]
-            ]
+                ],
+            ],
         ];
         $this->assertSame($expectedPayload, $payload['personalizations']);
     }
@@ -253,8 +253,8 @@ class MailChannelsApiTransportTest extends TestCase
                     ["email" => "bcc3@example.net"],
                     ["email" => "bcc4@example.net"],
                     ["email" => "bcc5@example.net", "name" => "Other Recipient"],
-                ]
-            ]
+                ],
+            ],
         ];
         $this->assertSame($expectedPayload, $payload['personalizations']);
     }
@@ -327,13 +327,14 @@ class MailChannelsApiTransportTest extends TestCase
 
     public function testSendOptionsAreSetFromXMcHeaders(): void
     {
-        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(202,
+        $http = (new MockHttpClient())->queue(Fixtures::jsonResponse(
+            202,
             [
                 'request_id' => 'req-1',
                 'results' => [
-                    ["index" => 0, "message_id" => "12345@example.com", "reason" => "delivered", "status" => "sent"]
-                ]
-            ]
+                    ["index" => 0, "message_id" => "12345@example.com", "reason" => "delivered", "status" => "sent"],
+                ],
+            ],
         ));
 
         $transport = new MailChannelsApiTransport('key', httpClient: $http);
@@ -545,7 +546,7 @@ FiXtf/n8ypTJQrKxt6WXo7qVPJl1C2wh68gZGLKV9ao=
 
         $envelope = new Envelope(
             new Address("other@example.com", "other sender"),
-            [new Address("recipient2@example.net", "Recipient 2"), new Address("recipient3@example.net")]
+            [new Address("recipient2@example.net", "Recipient 2"), new Address("recipient3@example.net")],
         );
 
         $transport->send($email, $envelope);

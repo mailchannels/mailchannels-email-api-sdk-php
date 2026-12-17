@@ -35,7 +35,7 @@ final class WebhookBatchListResponse extends Response
         $this->webhookBatches = $rawList === null
             ? null
             : array_map(
-                static fn (array $b): WebhookBatch => WebhookBatch::fromArray($b),
+                static fn(array $b): WebhookBatch => WebhookBatch::fromArray($b),
                 $rawList,
             );
     }

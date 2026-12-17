@@ -60,7 +60,7 @@ final class SendResponse extends Response
         $this->results = $rawResults === null
             ? null
             : array_map(
-                static fn (array $r): SendResult => SendResult::fromArray($r),
+                static fn(array $r): SendResult => SendResult::fromArray($r),
                 $rawResults,
             );
         $this->dryRunData = ResponseValidator::asNullableListOfStrings($body, 'data');

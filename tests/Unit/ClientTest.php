@@ -85,7 +85,7 @@ final class ClientTest extends TestCase
     public function testRaisesAuthenticationExceptionOn401(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(401, ['message' => 'Invalid API key'])
+            Fixtures::jsonResponse(401, ['message' => 'Invalid API key']),
         );
         $client = Fixtures::client($http);
 
@@ -97,7 +97,7 @@ final class ClientTest extends TestCase
     public function testRaisesRateLimitExceptionWithRetryAfter(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(429, ['message' => 'Slow down'], ['Retry-After' => '12'])
+            Fixtures::jsonResponse(429, ['message' => 'Slow down'], ['Retry-After' => '12']),
         );
         $client = Fixtures::client($http);
 
@@ -114,7 +114,7 @@ final class ClientTest extends TestCase
     public function testRaisesServerExceptionOn500(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(500, ['message' => 'Internal'])
+            Fixtures::jsonResponse(500, ['message' => 'Internal']),
         );
         $client = Fixtures::client($http);
 
@@ -125,7 +125,7 @@ final class ClientTest extends TestCase
     public function testRaisesInvalidRequestOnGeneric4xx(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(422, ['message' => 'Bad payload'])
+            Fixtures::jsonResponse(422, ['message' => 'Bad payload']),
         );
         $client = Fixtures::client($http);
 
@@ -136,7 +136,7 @@ final class ClientTest extends TestCase
     public function testExceptionExposesRequestIdFromHeaders(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(500, ['message' => 'oops'], ['X-Request-ID' => 'abc-123'])
+            Fixtures::jsonResponse(500, ['message' => 'oops'], ['X-Request-ID' => 'abc-123']),
         );
         $client = Fixtures::client($http);
 

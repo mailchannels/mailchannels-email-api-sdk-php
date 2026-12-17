@@ -39,7 +39,7 @@ final class SubAccountSmtpPasswordListResponse extends Response
         $this->smtpPasswords = $rawList === null
             ? null
             : array_map(
-                static fn (array $p): SubAccountSmtpPassword => SubAccountSmtpPassword::fromArray($p),
+                static fn(array $p): SubAccountSmtpPassword => SubAccountSmtpPassword::fromArray($p),
                 $rawList,
             );
     }

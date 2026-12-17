@@ -40,8 +40,8 @@ final class Personalization implements JsonSerializable
         ?iterable $cc = null,
         ?iterable $bcc = null,
         public readonly ?string $subject = null,
-        public readonly EmailAddress|null $from = null,
-        public readonly EmailAddress|null $replyTo = null,
+        public readonly ?EmailAddress $from = null,
+        public readonly ?EmailAddress $replyTo = null,
         ?array $headers = null,
         ?array $substitutions = null,
         ?array $dynamicTemplateData = null,
@@ -67,12 +67,12 @@ final class Personalization implements JsonSerializable
     /** @return array<string, mixed> */
     public function toArray(): array
     {
-        $out = ['to' => array_map(static fn (EmailAddress $a) => $a->toArray(), $this->to)];
+        $out = ['to' => array_map(static fn(EmailAddress $a) => $a->toArray(), $this->to)];
         if ($this->cc !== null) {
-            $out['cc'] = array_map(static fn (EmailAddress $a) => $a->toArray(), $this->cc);
+            $out['cc'] = array_map(static fn(EmailAddress $a) => $a->toArray(), $this->cc);
         }
         if ($this->bcc !== null) {
-            $out['bcc'] = array_map(static fn (EmailAddress $a) => $a->toArray(), $this->bcc);
+            $out['bcc'] = array_map(static fn(EmailAddress $a) => $a->toArray(), $this->bcc);
         }
         if ($this->subject !== null) {
             $out['subject'] = $this->subject;

@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace MailChannels\Exception;
 
-class AuthenticationException extends ApiException
-{
-}
+class AuthenticationException extends ApiException {}

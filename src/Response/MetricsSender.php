@@ -23,8 +23,7 @@ final class MetricsSender implements JsonSerializable
         public readonly ?int $delivered = null,
         public readonly ?int $bounced = null,
         public readonly ?int $dropped = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

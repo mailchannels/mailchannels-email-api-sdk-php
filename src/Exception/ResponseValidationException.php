@@ -12,6 +12,4 @@ namespace MailChannels\Exception;
  * Distinct from {@see ValidationException}, which is raised pre-flight when
  * the *request* payload built by the caller is malformed.
  */
-class ResponseValidationException extends MailChannelsException
-{
-}
+class ResponseValidationException extends MailChannelsException {}
