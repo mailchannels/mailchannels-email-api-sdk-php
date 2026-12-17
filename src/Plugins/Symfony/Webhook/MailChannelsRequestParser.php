@@ -180,9 +180,10 @@ class MailChannelsRequestParser extends AbstractRequestParser
         return $decodedPublicKey;
     }
 
-    /** @param array<string, list<string|null>> $headers
+    /**
+     * @param array<list<string|null>> $headers
      * @return array<string, string>
-     * */
+     */
     private function flattenHeaders(array $headers): array {
         $flattened = [];
         foreach ($headers as $key => $values) {
