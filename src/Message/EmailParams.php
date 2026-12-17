@@ -78,7 +78,7 @@ final class EmailParams
         $this->personalizations = array_values($pList);
         $this->content = array_values($cList);
         $this->attachments = $attachments === null ? null : array_values(
-            is_array($attachments) ? $attachments : iterator_to_array($attachments)
+            is_array($attachments) ? $attachments : iterator_to_array($attachments),
         );
         $this->headers = $headers !== null ? EmailHeaders::validate($headers) : null;
         $this->trackingSettings = $trackingSettings;
@@ -91,8 +91,8 @@ final class EmailParams
         $payload = [
             'from' => $this->from->toArray(),
             'subject' => $this->subject,
-            'personalizations' => array_map(static fn (Personalization $p) => $p->toArray(), $this->personalizations),
-            'content' => array_map(static fn (Content $c) => $c->toArray(), $this->content),
+            'personalizations' => array_map(static fn(Personalization $p) => $p->toArray(), $this->personalizations),
+            'content' => array_map(static fn(Content $c) => $c->toArray(), $this->content),
         ];
         if ($this->replyTo !== null) {
             $payload['reply_to'] = $this->replyTo->toArray();
@@ -105,7 +105,7 @@ final class EmailParams
         }
         if ($this->attachments !== null) {
             $payload['attachments'] = array_map(
-                static fn (Attachment $a) => $a->toArray(),
+                static fn(Attachment $a) => $a->toArray(),
                 $this->attachments,
             );
         }

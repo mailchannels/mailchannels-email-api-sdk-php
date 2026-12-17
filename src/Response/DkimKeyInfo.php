@@ -38,8 +38,7 @@ final class DkimKeyInfo implements JsonSerializable
         public readonly ?string $statusModifiedAt = null,
         public readonly ?string $gracePeriodExpiresAt = null,
         public readonly ?string $retiresAt = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data
@@ -52,7 +51,7 @@ final class DkimKeyInfo implements JsonSerializable
         $dnsRecords = $rawRecords === null
             ? null
             : array_map(
-                static fn (array $r): DkimDnsRecord => DkimDnsRecord::fromArray($r),
+                static fn(array $r): DkimDnsRecord => DkimDnsRecord::fromArray($r),
                 $rawRecords,
             );
 

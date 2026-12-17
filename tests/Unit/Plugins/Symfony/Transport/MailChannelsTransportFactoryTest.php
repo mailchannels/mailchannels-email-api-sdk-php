@@ -28,7 +28,7 @@ class MailChannelsTransportFactoryTest extends TestCase
         $factory = new MailChannelsTransportFactory();
 
         $transport = $factory->create(Dsn::fromString(
-            'mailchannels+api://my-key@sandbox.example.com'
+            'mailchannels+api://my-key@sandbox.example.com',
         ));
 
         $this->assertSame('mailchannels+api://https://sandbox.example.com', (string) $transport);
@@ -39,7 +39,7 @@ class MailChannelsTransportFactoryTest extends TestCase
         $factory = new MailChannelsTransportFactory();
 
         $transport = $factory->create(Dsn::fromString(
-            'mailchannels+api://my-key@sandbox.example.com:8443'
+            'mailchannels+api://my-key@sandbox.example.com:8443',
         ));
 
         $this->assertSame('mailchannels+api://https://sandbox.example.com:8443', (string) $transport);

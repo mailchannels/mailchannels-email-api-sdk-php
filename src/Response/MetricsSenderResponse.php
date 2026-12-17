@@ -50,7 +50,7 @@ final class MetricsSenderResponse extends Response
         $this->senders = $rawSenders === null
             ? null
             : array_map(
-                static fn (array $s): MetricsSender => MetricsSender::fromArray($s),
+                static fn(array $s): MetricsSender => MetricsSender::fromArray($s),
                 $rawSenders,
             );
     }

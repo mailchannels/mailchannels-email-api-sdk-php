@@ -17,6 +17,5 @@ final class SignatureParameters
         public readonly ?string $algorithm = null,
         public readonly ?string $keyId = null,
         public readonly string $raw = '',
-    ) {
-    }
+    ) {}
 }

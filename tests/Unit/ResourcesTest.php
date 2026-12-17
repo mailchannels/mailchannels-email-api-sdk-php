@@ -60,20 +60,20 @@ final class ResourcesTest extends TestCase
     {
         $client = Fixtures::client(new MockHttpClient());
         $operations = [
-            'retrieveUsage' => fn (): Response => $client->subAccounts->retrieveUsage('Tenant-42'),
-            'suspend' => fn (): Response => $client->subAccounts->suspend('Tenant-42'),
-            'activate' => fn (): Response => $client->subAccounts->activate('Tenant-42'),
-            'delete' => fn (): Response => $client->subAccounts->delete('Tenant-42'),
-            'apiKeysCreate' => fn (): Response => $client->subAccounts->apiKeys->create('Tenant-42'),
-            'apiKeysList' => fn (): Response => $client->subAccounts->apiKeys->list('Tenant-42'),
-            'apiKeysUpdate' => fn (): Response => $client->subAccounts->apiKeys->update('Tenant-42', 1, false),
-            'apiKeysDelete' => fn (): Response => $client->subAccounts->apiKeys->delete('Tenant-42', 1),
-            'smtpPasswordsCreate' => fn (): Response => $client->subAccounts->smtpPasswords->create('Tenant-42'),
-            'smtpPasswordsList' => fn (): Response => $client->subAccounts->smtpPasswords->list('Tenant-42'),
-            'smtpPasswordsDelete' => fn (): Response => $client->subAccounts->smtpPasswords->delete('Tenant-42', 1),
-            'limitsSet' => fn (): Response => $client->subAccounts->limits->set('Tenant-42', sends: 1),
-            'limitsRetrieve' => fn (): Response => $client->subAccounts->limits->retrieve('Tenant-42'),
-            'limitsDelete' => fn (): Response => $client->subAccounts->limits->delete('Tenant-42'),
+            'retrieveUsage' => fn(): Response => $client->subAccounts->retrieveUsage('Tenant-42'),
+            'suspend' => fn(): Response => $client->subAccounts->suspend('Tenant-42'),
+            'activate' => fn(): Response => $client->subAccounts->activate('Tenant-42'),
+            'delete' => fn(): Response => $client->subAccounts->delete('Tenant-42'),
+            'apiKeysCreate' => fn(): Response => $client->subAccounts->apiKeys->create('Tenant-42'),
+            'apiKeysList' => fn(): Response => $client->subAccounts->apiKeys->list('Tenant-42'),
+            'apiKeysUpdate' => fn(): Response => $client->subAccounts->apiKeys->update('Tenant-42', 1, false),
+            'apiKeysDelete' => fn(): Response => $client->subAccounts->apiKeys->delete('Tenant-42', 1),
+            'smtpPasswordsCreate' => fn(): Response => $client->subAccounts->smtpPasswords->create('Tenant-42'),
+            'smtpPasswordsList' => fn(): Response => $client->subAccounts->smtpPasswords->list('Tenant-42'),
+            'smtpPasswordsDelete' => fn(): Response => $client->subAccounts->smtpPasswords->delete('Tenant-42', 1),
+            'limitsSet' => fn(): Response => $client->subAccounts->limits->set('Tenant-42', sends: 1),
+            'limitsRetrieve' => fn(): Response => $client->subAccounts->limits->retrieve('Tenant-42'),
+            'limitsDelete' => fn(): Response => $client->subAccounts->limits->delete('Tenant-42'),
         ];
 
         foreach ($operations as $name => $operation) {
@@ -505,7 +505,7 @@ final class ResourcesTest extends TestCase
     public function testSubAccountApiKeyUpdateSendsNonNumericKeyIdAndSurfacesTheApiRejection(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(400, ['errors' => ['The id parameter must be a positive integer, got not-a-number']])
+            Fixtures::jsonResponse(400, ['errors' => ['The id parameter must be a positive integer, got not-a-number']]),
         );
         $client = Fixtures::client($http);
 
@@ -652,7 +652,7 @@ final class ResourcesTest extends TestCase
     public function testWebhooksUpdateSendsThresholdBelowOneAndSurfacesTheApiRejection(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(400, ['errors' => ['failure_threshold must be an integer of 1 or more']])
+            Fixtures::jsonResponse(400, ['errors' => ['failure_threshold must be an integer of 1 or more']]),
         );
         $client = Fixtures::client($http);
 
@@ -793,7 +793,7 @@ final class ResourcesTest extends TestCase
     {
         return array_values(array_filter(
             $logger->records,
-            static fn (array $r): bool => $r['level'] === $level,
+            static fn(array $r): bool => $r['level'] === $level,
         ));
     }
 
@@ -841,7 +841,7 @@ final class ResourcesTest extends TestCase
     public function testWebhooksPublicKeyDoesNotSendApiKey(): void
     {
         $http = (new MockHttpClient())->queue(
-            Fixtures::jsonResponse(200, ['id' => 'key-42', 'key' => 'base64-ed25519-key'])
+            Fixtures::jsonResponse(200, ['id' => 'key-42', 'key' => 'base64-ed25519-key']),
         );
         $client = Fixtures::client($http);
         $response = $client->webhooks->publicKey('key-42');

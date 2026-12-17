@@ -25,8 +25,7 @@ final class SuppressionEntry implements JsonSerializable
         public readonly ?string $source = null,
         public readonly ?string $sender = null,
         public readonly ?string $createdAt = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

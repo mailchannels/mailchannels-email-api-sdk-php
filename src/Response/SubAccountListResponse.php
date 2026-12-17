@@ -36,7 +36,7 @@ final class SubAccountListResponse extends Response
         $this->subAccounts = $rawList === null
             ? null
             : array_map(
-                static fn (array $s): SubAccountDetails => SubAccountDetails::fromArray($s),
+                static fn(array $s): SubAccountDetails => SubAccountDetails::fromArray($s),
                 $rawList,
             );
     }

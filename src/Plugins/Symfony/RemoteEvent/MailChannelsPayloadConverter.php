@@ -11,7 +11,6 @@ use Symfony\Component\RemoteEvent\PayloadConverterInterface;
 
 class MailChannelsPayloadConverter implements PayloadConverterInterface
 {
-
     /** @param array<string, mixed> $payload */
     public function convert(array $payload): AbstractMailerEvent
     {
@@ -29,7 +28,7 @@ class MailChannelsPayloadConverter implements PayloadConverterInterface
             "complained" => MailerEngagementEvent::SPAM,
             "unsubscribed" => MailerEngagementEvent::UNSUBSCRIBE,
             "test" => TestEvent::TEST,
-            default => throw new ParseException("Unknown webhook type: ".$payload["event"]),
+            default => throw new ParseException("Unknown webhook type: " . $payload["event"]),
         };
 
         if (!isset($payload["timestamp"]) || !is_numeric($payload["timestamp"])) {
@@ -51,7 +50,7 @@ class MailChannelsPayloadConverter implements PayloadConverterInterface
                 }
                 $event->setReason($payload['reason']);
             }
-        } else if (\in_array($type, [MailerEngagementEvent::OPEN, MailerEngagementEvent::CLICK, MailerEngagementEvent::SPAM, MailerEngagementEvent::UNSUBSCRIBE], true)) {
+        } elseif (\in_array($type, [MailerEngagementEvent::OPEN, MailerEngagementEvent::CLICK, MailerEngagementEvent::SPAM, MailerEngagementEvent::UNSUBSCRIBE], true)) {
             $event = new MailerEngagementEvent($type, $id, $payload);
         } else {
             $event = new TestEvent($type, $id, $payload);
@@ -59,11 +58,11 @@ class MailChannelsPayloadConverter implements PayloadConverterInterface
         try {
             $date = DateTimeImmutable::createFromFormat('U', (string) $timestamp);
             if (!$date) {
-                throw new ParseException("Invalid timestamp: ".$timestamp);
+                throw new ParseException("Invalid timestamp: " . $timestamp);
             }
             $event->setDate($date);
         } catch (\ValueError $e) {
-            throw new ParseException("Timestamp contains null characters: ".$timestamp, previous: $e);
+            throw new ParseException("Timestamp contains null characters: " . $timestamp, previous: $e);
         }
 
         if (isset($payload['recipients']) && is_array($payload['recipients']) && sizeof($payload['recipients']) > 0) {

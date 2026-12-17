@@ -22,7 +22,7 @@ class MailChannelsServiceProvider extends ServiceProvider
             }
 
             if ($baseUrl != null && !is_string($baseUrl)) {
-                throw new InvalidArgumentException('Base Url expects type string, '.gettype($baseUrl).' given.');
+                throw new InvalidArgumentException('Base Url expects type string, ' . gettype($baseUrl) . ' given.');
             }
 
             $logger = $this->app->bound(LoggerInterface::class) ? $this->app->make(LoggerInterface::class) : null;

@@ -21,8 +21,7 @@ final class WebhookBatchDuration implements JsonSerializable
     public function __construct(
         public readonly ?int $value = null,
         public readonly ?string $unit = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

@@ -139,7 +139,7 @@ final class Verifier
             $value = self::header($headers, $component);
             if ($value === null) {
                 throw new InvalidArgumentException(
-                    "Signature base references header '{$component}' which is not present in the request."
+                    "Signature base references header '{$component}' which is not present in the request.",
                 );
             }
             return trim($value);
@@ -154,7 +154,7 @@ final class Verifier
             '@query' => self::queryComponent($targetUri),
             '@request-target' => self::requestTarget($targetUri),
             default => throw new InvalidArgumentException(
-                "Unsupported derived component '{$component}' in signature base."
+                "Unsupported derived component '{$component}' in signature base.",
             ),
         };
     }
@@ -168,7 +168,7 @@ final class Verifier
         $eq = strpos($parameters->raw, '=');
         if ($eq === false) {
             throw new InvalidArgumentException(
-                'SignatureParameters::$raw is missing the label prefix; cannot build @signature-params.'
+                'SignatureParameters::$raw is missing the label prefix; cannot build @signature-params.',
             );
         }
         return trim(substr($parameters->raw, $eq + 1));

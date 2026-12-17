@@ -21,8 +21,7 @@ final class SubAccountDetails implements JsonSerializable
         public readonly ?string $handle = null,
         public readonly ?string $companyName = null,
         public readonly ?bool $enabled = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

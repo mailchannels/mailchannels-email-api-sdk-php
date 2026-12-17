@@ -72,7 +72,7 @@ class MailChannelsRequestParserTest extends TestCase
         }
         $this->http = new MockHttpClient();
         $this->parser = new MailChannelsRequestParser(Fixtures::client($this->http));
-        $this->batch = '['.$this->processed.','.$this->dropped.','.$this->clicked.']';
+        $this->batch = '[' . $this->processed . ',' . $this->dropped . ',' . $this->clicked . ']';
     }
 
     public function testSuccessfulProcessedEventBatch(): void
@@ -112,7 +112,7 @@ class MailChannelsRequestParserTest extends TestCase
     {
         [$request] = $this->buildSignedRequest(
             $this->batch,
-            digest: 'sha-256=:'.base64_encode(hash('sha256', 'not-the-body', true)).':',
+            digest: 'sha-256=:' . base64_encode(hash('sha256', 'not-the-body', true)) . ':',
         );
 
         $exception = $this->assertRejects($request);
@@ -187,7 +187,7 @@ class MailChannelsRequestParserTest extends TestCase
         $lastRequest = $this->http->lastRequest();
         $this->assertSame('GET', $lastRequest->getMethod());
         $this->assertStringContainsString('/webhook/public-key', (string) $lastRequest->getUri());
-        $this->assertStringContainsString('id='.$keyId, $lastRequest->getUri()->getQuery());
+        $this->assertStringContainsString('id=' . $keyId, $lastRequest->getUri()->getQuery());
         $this->assertFalse($lastRequest->hasHeader('X-Api-Key'));
     }
 
@@ -210,7 +210,7 @@ class MailChannelsRequestParserTest extends TestCase
         $lastRequest = $this->http->lastRequest();
         $this->assertSame('GET', $lastRequest->getMethod());
         $this->assertStringContainsString('/webhook/public-key', (string) $lastRequest->getUri());
-        $this->assertStringContainsString('id='.$keyId, $lastRequest->getUri()->getQuery());
+        $this->assertStringContainsString('id=' . $keyId, $lastRequest->getUri()->getQuery());
         $this->assertFalse($lastRequest->hasHeader('X-Api-Key'));
     }
 
@@ -244,7 +244,7 @@ class MailChannelsRequestParserTest extends TestCase
         $exception = $this->assertRejects($request);
 
         $this->assertSame(500, $exception->getStatusCode());
-        $this->assertSame('Unable to fetch public key for key ID: '.$keyId, $exception->getMessage());
+        $this->assertSame('Unable to fetch public key for key ID: ' . $keyId, $exception->getMessage());
     }
 
     private function assertRejects(Request $request): RejectWebhookException
@@ -278,7 +278,7 @@ class MailChannelsRequestParserTest extends TestCase
         bool $tamperSignature = false,
         ?string $keypair = null,
     ): array {
-        $digest ??= 'sha-256=:'.base64_encode(hash('sha256', $body, true)).':';
+        $digest ??= 'sha-256=:' . base64_encode(hash('sha256', $body, true)) . ':';
         $created = time() + $createdOffset;
 
         $signatureInputValue = $omitKeyId
@@ -299,7 +299,7 @@ class MailChannelsRequestParserTest extends TestCase
         $request = Request::create(self::TARGET_URI, 'POST', [], [], [], [], $body);
         $request->headers->set('Content-Digest', $digest);
         $request->headers->set('Signature-Input', $signatureInputValue);
-        $request->headers->set('Signature', 'sig1=:'.base64_encode($signatureBytes).':');
+        $request->headers->set('Signature', 'sig1=:' . base64_encode($signatureBytes) . ':');
 
         return [$request, self::KEY_ID, $publicKey];
     }
@@ -315,7 +315,7 @@ class MailChannelsRequestParserTest extends TestCase
     /** Wraps raw Ed25519 key bytes in the SPKI DER + PEM envelope the real API returns. */
     private function encodePublicKeyAsPem(string $rawPublicKey): string
     {
-        $der = base64_decode(self::KEY_DER_PREFIX, true).$rawPublicKey;
-        return "-----BEGIN PUBLIC KEY-----\n".chunk_split(base64_encode($der), 64)."-----END PUBLIC KEY-----\n";
+        $der = base64_decode(self::KEY_DER_PREFIX, true) . $rawPublicKey;
+        return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($der), 64) . "-----END PUBLIC KEY-----\n";
     }
 }

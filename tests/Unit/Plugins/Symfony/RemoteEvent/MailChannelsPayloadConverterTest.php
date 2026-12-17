@@ -152,16 +152,16 @@ class MailChannelsPayloadConverterTest extends TestCase
     {
         // event_type, json_base, expected_class, expected_name
         $tests = [
-          ["processed", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::RECEIVED],
-          ["delivered", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::DELIVERED],
-          ["hard-bounced", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::BOUNCE],
-          ["soft-bounced", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::DEFERRED],
-          ["dropped", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::DROPPED],
-          ["open", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::OPEN],
-          ["click", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::CLICK],
-          ["complained", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::SPAM],
-          ["unsubscribed", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::UNSUBSCRIBE],
-          ["test", $this->processed, TestEvent::class, TestEvent::TEST]
+            ["processed", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::RECEIVED],
+            ["delivered", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::DELIVERED],
+            ["hard-bounced", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::BOUNCE],
+            ["soft-bounced", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::DEFERRED],
+            ["dropped", $this->processed, MailerDeliveryEvent::class, MailerDeliveryEvent::DROPPED],
+            ["open", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::OPEN],
+            ["click", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::CLICK],
+            ["complained", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::SPAM],
+            ["unsubscribed", $this->clicked, MailerEngagementEvent::class, MailerEngagementEvent::UNSUBSCRIBE],
+            ["test", $this->processed, TestEvent::class, TestEvent::TEST],
         ];
         foreach ($tests as $test) {
             $type = $test[0];

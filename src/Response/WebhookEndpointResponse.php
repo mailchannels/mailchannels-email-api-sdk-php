@@ -24,8 +24,7 @@ final class WebhookEndpointResponse implements JsonSerializable
     public function __construct(
         public readonly ?int $status = null,
         public readonly ?string $body = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

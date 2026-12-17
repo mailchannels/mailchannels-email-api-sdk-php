@@ -12,7 +12,7 @@ final class VerifierTest extends TestCase
     public function testParseSignatureInputExtractsComponents(): void
     {
         $params = Verifier::parseSignatureInput(
-            'sig1=("@method" "content-digest" "@target-uri");created=1747000000;keyid="key-42";alg="ed25519"'
+            'sig1=("@method" "content-digest" "@target-uri");created=1747000000;keyid="key-42";alg="ed25519"',
         );
         $this->assertSame('sig1', $params->signatureName);
         $this->assertSame(['@method', 'content-digest', '@target-uri'], $params->coveredComponents);
