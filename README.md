@@ -31,13 +31,13 @@ signature verification.
 
 ## Standards alignment
 
-| PSR    | Where used                                                                    |
-| ------ | ----------------------------------------------------------------------------- |
-| PSR-1  | Basic coding standard.                                                        |
-| PSR-3  | Pass any `Psr\Log\LoggerInterface` to the client for structured request logs. |
-| PSR-7  | All wire-level requests and responses are PSR-7 messages.                     |
-| PSR-17 | Request / stream factories injected via the client constructor.               |
-| PSR-18 | The HTTP transport is a PSR-18 `ClientInterface`.                             |
+| Standard | Where used                                                                    |
+| -------- | ----------------------------------------------------------------------------- |
+| PER-CS   | Code style and formatting (extends PSR-1, supersedes PSR-12).                 |
+| PSR-3    | Pass any `Psr\Log\LoggerInterface` to the client for structured request logs. |
+| PSR-7    | All wire-level requests and responses are PSR-7 messages.                     |
+| PSR-17   | Request / stream factories injected via the client constructor.               |
+| PSR-18   | The HTTP transport is a PSR-18 `ClientInterface`.                             |
 
 ## Install
 
@@ -657,6 +657,8 @@ read a directory of Markdown will work.
 composer install
 composer test          # PHPUnit (unit + integration)
 composer phpstan       # static analysis
+composer format        # format PHP with Pint's PER preset
+composer format:check  # verify PHP formatting
 ```
 
 ## License
