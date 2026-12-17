@@ -16,5 +16,12 @@ $client->subAccounts->create(companyName: 'ACME', handle: $handle);
 $apiKey = $client->subAccounts->apiKeys->create($handle);
 $client->subAccounts->limits->set($handle, sends: 50_000);
 
+$keyId = $apiKey->apiKey?->id;
+if ($keyId !== null) {
+    // A disabled key cannot authenticate until it is enabled again.
+    $client->subAccounts->apiKeys->update($handle, $keyId, enabled: false);
+    $client->subAccounts->apiKeys->update($handle, $keyId, enabled: true);
+}
+
 echo "Created sub-account: {$handle}\n";
 echo "API key: {$apiKey->get('id')}\n";

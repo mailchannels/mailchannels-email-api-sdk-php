@@ -29,6 +29,7 @@ method. The table below maps each endpoint to its SDK call.
 | GET    | `/sub-account/{handle}/usage`                       | `$client->subAccounts->retrieveUsage($handle)`      |
 | POST   | `/sub-account/{handle}/api-key`                     | `$client->subAccounts->apiKeys->create($handle)`    |
 | GET    | `/sub-account/{handle}/api-key`                     | `$client->subAccounts->apiKeys->list($handle)`      |
+| PATCH  | `/sub-account/{handle}/api-key/{id}`                | `$client->subAccounts->apiKeys->update($handle, $id, $enabled)` |
 | DELETE | `/sub-account/{handle}/api-key/{id}`                | `$client->subAccounts->apiKeys->delete($handle, $id)` |
 | POST   | `/sub-account/{handle}/smtp-password`               | `$client->subAccounts->smtpPasswords->create($handle)` |
 | GET    | `/sub-account/{handle}/smtp-password`               | `$client->subAccounts->smtpPasswords->list($handle)` |
