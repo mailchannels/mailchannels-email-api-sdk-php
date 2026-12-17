@@ -201,7 +201,6 @@ class MailChannelsRequestParserTest extends TestCase
         $this->parser->parse($request, '');
 
         $property = (new ReflectionClass($this->parser))->getProperty('storedKeys');
-        $property->setAccessible(true);
         $property->setValue($this->parser, [$keyId => [$publicKey, time() - 1000]]);
 
         [$secondRequest] = $this->buildSignedRequest($this->batch, keypair: $keypair);
