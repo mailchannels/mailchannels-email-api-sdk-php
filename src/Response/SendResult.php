@@ -28,8 +28,7 @@ final class SendResult implements JsonSerializable
         public readonly ?string $messageId = null,
         public readonly ?string $reason = null,
         public readonly ?string $status = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

@@ -30,7 +30,8 @@ class MailChannelsRequestParser extends AbstractRequestParser
     // ASN.1 SubjectPublicKeyInfo prefix for an Ed25519 key, base64-encoded. Prepended to key in PEM files.
     private const PEM_PREFIX = "MCowBQYDK2VwAyEA";
 
-    public function __construct(?Client $client = null) {
+    public function __construct(?Client $client = null)
+    {
         $this->client = $client ?? new Client();
         $this->converter = new MailChannelsPayloadConverter();
     }
@@ -49,7 +50,7 @@ class MailChannelsRequestParser extends AbstractRequestParser
         // Access headers via lowercase keys
         $headers = $this->flattenHeaders($request->headers->all());
         if (\count($headers) < 1) {
-            throw new RejectWebhookException(400, message:'No request headers.');
+            throw new RejectWebhookException(400, message: 'No request headers.');
         }
 
         if (!Verifier::verifyContentDigest($headers, $request->getContent())) {
@@ -97,7 +98,7 @@ class MailChannelsRequestParser extends AbstractRequestParser
                 throw new RejectWebhookException(400, 'Webhook signature did not match public key.');
             }
         } catch (\SodiumException $e) {
-            throw new RejectWebhookException(500, message:'Error verifying signature', previous: $e);
+            throw new RejectWebhookException(500, message: 'Error verifying signature', previous: $e);
         }
 
         /** @var array<string, array<string, mixed>> $payload */
@@ -117,13 +118,15 @@ class MailChannelsRequestParser extends AbstractRequestParser
         return $events;
     }
 
-    private function storeKey(string $keyId, string $publicKey): void {
+    private function storeKey(string $keyId, string $publicKey): void
+    {
         /** @var array{0: string, 1: int} $key */
         $key = [$publicKey, time()];
         $this->storedKeys[$keyId] = $key;
     }
 
-    private function getStoredKey(string $keyId): ?string {
+    private function getStoredKey(string $keyId): ?string
+    {
         $key = $this->storedKeys[$keyId] ?? null;
         if (!$key || sizeof($key) != 2) {
             return null;
@@ -139,7 +142,8 @@ class MailChannelsRequestParser extends AbstractRequestParser
     }
 
     /** @return non-empty-string */
-    private function fetchNewKey(string $keyId): string {
+    private function fetchNewKey(string $keyId): string
+    {
         try {
             $publicKeyObj = $this->client->webhooks->publicKey($keyId);
             $id = $publicKeyObj->id;
@@ -159,7 +163,8 @@ class MailChannelsRequestParser extends AbstractRequestParser
         }
     }
 
-    private function parseKey(string $publicKey): ?string {
+    private function parseKey(string $publicKey): ?string
+    {
         $publicKey = str_replace(['-----BEGIN PUBLIC KEY-----', '-----END PUBLIC KEY-----', "\n", "\r", " "], '', $publicKey);
 
         if (str_starts_with($publicKey, self::PEM_PREFIX)) {
@@ -180,10 +185,12 @@ class MailChannelsRequestParser extends AbstractRequestParser
         return $decodedPublicKey;
     }
 
-    /** @param array<string, list<string|null>> $headers
+    /**
+     * @param array<list<string|null>> $headers
      * @return array<string, string>
-     * */
-    private function flattenHeaders(array $headers): array {
+     */
+    private function flattenHeaders(array $headers): array
+    {
         $flattened = [];
         foreach ($headers as $key => $values) {
             if (is_array($values) && count($values) > 0 && is_string($values[0])) {

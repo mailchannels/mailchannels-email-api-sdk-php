@@ -13,9 +13,6 @@ use MailChannels\Response;
  * returns a bare JSON array of `APIKey` entries;
  * {@see \MailChannels\Transport} wraps bare arrays under the `data`
  * key during decoding.
- *
- * The list endpoint typically omits the secret `$key` material on
- * each entry; only `$id` is reliably populated.
  */
 final class SubAccountApiKeyListResponse extends Response
 {
@@ -39,7 +36,7 @@ final class SubAccountApiKeyListResponse extends Response
         $this->apiKeys = $rawList === null
             ? null
             : array_map(
-                static fn (array $k): SubAccountApiKey => SubAccountApiKey::fromArray($k),
+                static fn(array $k): SubAccountApiKey => SubAccountApiKey::fromArray($k),
                 $rawList,
             );
     }

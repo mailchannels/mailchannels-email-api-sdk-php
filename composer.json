@@ -26,17 +26,18 @@
         "psr/log": "^1.1 || ^2.0 || ^3.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.5",
+        "ext-sodium": "*",
         "guzzlehttp/guzzle": "^7.8",
         "guzzlehttp/psr7": "^2.6",
-        "symfony/http-client": "^6.4 || ^7.0",
-        "symfony/mailer": "^6.4 || ^7.0 || ^8.0",
-        "symfony/webhook": "^7.2",
-        "symfony/remote-event": "^7.2",
         "illuminate/mail": "^12.0 || ^13.0",
+        "laravel/pint": "^1.30.7",
         "nyholm/psr7": "^1.8",
         "phpstan/phpstan": "^2.1",
-        "ext-sodium": "*"
+        "phpunit/phpunit": "^10.5",
+        "symfony/http-client": "^6.4 || ^7.0",
+        "symfony/mailer": "^6.4 || ^7.0 || ^8.0",
+        "symfony/remote-event": "^7.2",
+        "symfony/webhook": "^7.2"
     },
     "suggest": {
         "guzzlehttp/guzzle": "PSR-18 client and PSR-17 factories in one package. Recommended for most projects; install this OR symfony/http-client, not both.",
@@ -65,9 +66,12 @@
         "check-coverage": "php scripts/check-coverage.php coverage.xml 85",
         "api-reference": "php scripts/generate-api-reference.php",
         "api-version": "php scripts/update-api-version.php",
+        "format": "pint --preset=per",
+        "format:check": "pint --preset=per --test",
         "phpstan": "phpstan analyse src tests --level=max --memory-limit=512M",
         "ci": [
             "@phpstan",
+            "@format:check",
             "@test:coverage",
             "@check-coverage",
             "@api-reference",

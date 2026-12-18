@@ -46,7 +46,7 @@ final class SuppressionListResponse extends Response
         $this->suppressionList = $rawList === null
             ? null
             : array_map(
-                static fn (array $entry): SuppressionEntry => SuppressionEntry::fromArray($entry),
+                static fn(array $entry): SuppressionEntry => SuppressionEntry::fromArray($entry),
                 $rawList,
             );
     }

@@ -25,8 +25,7 @@ final class CustomTrackingDomain implements JsonSerializable
         public readonly ?string $scope = null,
         public readonly ?string $status = null,
         public readonly ?string $createdAt = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

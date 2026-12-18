@@ -22,8 +22,7 @@ final class DkimDnsRecord implements JsonSerializable
         public readonly ?string $name = null,
         public readonly ?string $type = null,
         public readonly ?string $value = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

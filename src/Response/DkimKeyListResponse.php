@@ -44,7 +44,7 @@ final class DkimKeyListResponse extends Response
         $this->keys = $rawList === null
             ? null
             : array_map(
-                static fn (array $k): DkimKeyInfo => DkimKeyInfo::fromArray($k),
+                static fn(array $k): DkimKeyInfo => DkimKeyInfo::fromArray($k),
                 $rawList,
             );
     }

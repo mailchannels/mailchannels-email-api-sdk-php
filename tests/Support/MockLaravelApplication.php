@@ -6,7 +6,6 @@ namespace MailChannels\Tests\Support;
 
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\Foundation\MaintenanceMode;
 
 /**
  * Minimal Illuminate\Contracts\Foundation\Application implementation backed
@@ -84,7 +83,7 @@ final class MockLaravelApplication extends Container implements Application
 
     public function maintenanceMode()
     {
-        throw new \BadMethodCallException(__METHOD__.' is not supported by '.self::class);
+        throw new \BadMethodCallException(__METHOD__ . ' is not supported by ' . self::class);
     }
 
     public function isDownForMaintenance()
@@ -92,40 +91,28 @@ final class MockLaravelApplication extends Container implements Application
         return false;
     }
 
-    public function registerConfiguredProviders()
-    {
-    }
+    public function registerConfiguredProviders() {}
 
     public function register($provider, $force = false)
     {
-        throw new \BadMethodCallException(__METHOD__.' is not supported by '.self::class);
+        throw new \BadMethodCallException(__METHOD__ . ' is not supported by ' . self::class);
     }
 
-    public function registerDeferredProvider($provider, $service = null)
-    {
-    }
+    public function registerDeferredProvider($provider, $service = null) {}
 
     public function resolveProvider($provider)
     {
-        throw new \BadMethodCallException(__METHOD__.' is not supported by '.self::class);
+        throw new \BadMethodCallException(__METHOD__ . ' is not supported by ' . self::class);
     }
 
-    public function boot()
-    {
-    }
+    public function boot() {}
 
-    public function booting($callback)
-    {
-    }
+    public function booting($callback) {}
 
-    public function booted($callback)
-    {
-    }
+    public function booted($callback) {}
 
     /** @param array<int, string> $bootstrappers */
-    public function bootstrapWith(array $bootstrappers)
-    {
-    }
+    public function bootstrapWith(array $bootstrappers) {}
 
     public function getLocale()
     {
@@ -148,13 +135,9 @@ final class MockLaravelApplication extends Container implements Application
         return true;
     }
 
-    public function loadDeferredProviders()
-    {
-    }
+    public function loadDeferredProviders() {}
 
-    public function setLocale($locale)
-    {
-    }
+    public function setLocale($locale) {}
 
     public function shouldSkipMiddleware()
     {
@@ -166,7 +149,5 @@ final class MockLaravelApplication extends Container implements Application
         return $this;
     }
 
-    public function terminate()
-    {
-    }
+    public function terminate() {}
 }

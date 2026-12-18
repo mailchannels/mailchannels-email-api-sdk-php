@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace MailChannels\Exception;
 
-class ValidationException extends MailChannelsException
-{
-}
+class ValidationException extends MailChannelsException {}

@@ -216,7 +216,7 @@ function renderProperties(ReflectionClass $r): string
     if ($props === []) {
         return '';
     }
-    usort($props, static fn (ReflectionProperty $a, ReflectionProperty $b): int => $a->getName() <=> $b->getName());
+    usort($props, static fn(ReflectionProperty $a, ReflectionProperty $b): int => $a->getName() <=> $b->getName());
     $out = "### Public Properties\n\n";
     foreach ($props as $p) {
         $type = formatType($p->getType());
@@ -254,7 +254,7 @@ function renderMethods(ReflectionClass $r): string
     if ($methods === []) {
         return '';
     }
-    usort($methods, static fn (ReflectionMethod $a, ReflectionMethod $b): int => $a->getName() <=> $b->getName());
+    usort($methods, static fn(ReflectionMethod $a, ReflectionMethod $b): int => $a->getName() <=> $b->getName());
 
     $out = "### Methods\n\n";
     foreach ($methods as $m) {
@@ -352,7 +352,7 @@ function renderSignature(ReflectionMethod $m): string
     $visibility = $m->isPublic() ? 'public' : ($m->isProtected() ? 'protected' : 'private');
     $modifiers = ($m->isStatic() ? 'static ' : '') . ($m->isFinal() ? 'final ' : '');
     $params = array_map(
-        static fn (ReflectionParameter $p): string => formatParameter($p),
+        static fn(ReflectionParameter $p): string => formatParameter($p),
         $m->getParameters(),
     );
 
@@ -386,10 +386,10 @@ function formatType(?ReflectionType $type): string
         return 'mixed';
     }
     if ($type instanceof ReflectionUnionType) {
-        return implode('|', array_map(static fn (ReflectionType $t): string => formatType($t), $type->getTypes()));
+        return implode('|', array_map(static fn(ReflectionType $t): string => formatType($t), $type->getTypes()));
     }
     if ($type instanceof ReflectionIntersectionType) {
-        return implode('&', array_map(static fn (ReflectionType $t): string => formatType($t), $type->getTypes()));
+        return implode('&', array_map(static fn(ReflectionType $t): string => formatType($t), $type->getTypes()));
     }
     if ($type instanceof ReflectionNamedType) {
         $name = $type->getName();

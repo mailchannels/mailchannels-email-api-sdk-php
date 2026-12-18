@@ -4,9 +4,9 @@ This reference is generated from public class signatures and PHPDoc blocks in `s
 
 For task-oriented examples, start with the [README](../README.md). This file is the formal public surface reference.
 
-- SDK version: `2.3.0`
+- SDK version: `2.4.0`
 - Top-level exports: `101`
-- Documented public methods: `227`
+- Documented public methods: `228`
 
 ## Top-Level Exports
 
@@ -1564,6 +1564,25 @@ public function list(
 - `$handle` (`string`)
 
 **Returns:** `MailChannels\Response\SubAccountApiKeyListResponse`
+
+#### `update()`
+
+```php
+public function update(
+    string $handle,
+    string|int $keyId,
+    bool $enabled
+): MailChannels\Response
+```
+
+`PATCH /sub-account/{handle}/api-key/{id}` — enable or disable an API key. A disabled key cannot authenticate requests until it is enabled again.
+
+**Parameters:**
+- `$handle` (`string`)
+- `$keyId` (`string|int`)
+- `$enabled` (`bool`)
+
+**Returns:** `MailChannels\Response`
 
 
 ## `MailChannels\Resource\SubAccountLimits`
@@ -3137,14 +3156,18 @@ _final class_
 
 One sub-account API key record. Spec schema: `APIKey` (renamed to `SubAccountApiKey` to follow PHP conventions and avoid a one-token top-level class name).
 
-`$key` is the raw API key string and is only returned by the create
-endpoint — the list endpoint omits the secret material. Treat it as
-a credential.
+`$key` is the full API key on the create endpoint — treat it as a
+credential — and a partially redacted form on the list endpoint.
+
+`$enabled` is false when the key has been disabled with
+`SubAccountApiKeys::update()`; a disabled key cannot authenticate
+requests. It is null when the API did not return the field.
 
 Plain value object — not a `Response` subclass.
 
 ### Public Properties
 
+- `readonly ?bool $enabled`
 - `readonly ?int $id`
 - `readonly ?string $key`
 
@@ -3153,13 +3176,15 @@ Plain value object — not a `Response` subclass.
 ```php
 public function __construct(
     ?int $id = null,
-    ?string $key = null
+    ?string $key = null,
+    ?bool $enabled = null
 )
 ```
 
 **Parameters:**
 - `$id` (`?int`)
 - `$key` (`?string`)
+- `$enabled` (`?bool`)
 
 ### Methods
 
@@ -3194,9 +3219,6 @@ _final class_ — extends [`MailChannels\Response`](#mailchannelsresponse)
 
 Typed response for `GET /sub-account/{handle}/api-key`. The API returns a bare JSON array of `APIKey` entries; {@see \MailChannels\Transport} wraps bare arrays under the `data` key during decoding.
 
-The list endpoint typically omits the secret `$key` material on
-each entry; only `$id` is reliably populated.
-
 ### Public Properties
 
 - `readonly ?array $apiKeys`
@@ -3222,9 +3244,8 @@ _final class_ — extends [`MailChannels\Response`](#mailchannelsresponse)
 
 Typed response for `POST /sub-account/{handle}/api-key`. The API returns a single `APIKey` object directly as the response body. Exposes that as `$apiKey`.
 
-`$apiKey->key` contains the raw key string returned by the create
-endpoint — treat it as a credential. The list endpoint omits the
-secret material.
+`$apiKey->key` contains the full key string — treat it as a
+credential. It is not returned again.
 
 ### Public Properties
 
@@ -4164,7 +4185,7 @@ _final class_
 
 ### Constants
 
-- `VERSION = '2.3.0'`
+- `VERSION = '2.4.0'`
 
 ### Methods
 

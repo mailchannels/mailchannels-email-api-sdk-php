@@ -44,7 +44,7 @@ final class WebhookListResponse extends Response
         $this->webhooks = $rawList === null
             ? null
             : array_map(
-                static fn (array $s): WebhookSubscription => WebhookSubscription::fromArray($s),
+                static fn(array $s): WebhookSubscription => WebhookSubscription::fromArray($s),
                 $rawList,
             );
     }

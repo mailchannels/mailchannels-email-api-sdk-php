@@ -6,7 +6,7 @@
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4.svg)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-> Built and tested against Email API 1.9.0 (base path `/tx/v1`, spec at
+> Built and tested against Email API 1.10.0 (base path `/tx/v1`, spec at
 > [docs.mailchannels.com/email-api.yaml](https://docs.mailchannels.com/email-api.yaml)).
 
 `mailchannels/mailchannels-php` is the official PHP SDK for the
@@ -31,13 +31,13 @@ signature verification.
 
 ## Standards alignment
 
-| PSR    | Where used                                                                    |
-| ------ | ----------------------------------------------------------------------------- |
-| PSR-1  | Basic coding standard.                                                        |
-| PSR-3  | Pass any `Psr\Log\LoggerInterface` to the client for structured request logs. |
-| PSR-7  | All wire-level requests and responses are PSR-7 messages.                     |
-| PSR-17 | Request / stream factories injected via the client constructor.               |
-| PSR-18 | The HTTP transport is a PSR-18 `ClientInterface`.                             |
+| Standard | Where used                                                                    |
+| -------- | ----------------------------------------------------------------------------- |
+| PER-CS   | Code style and formatting (extends PSR-1, supersedes PSR-12).                 |
+| PSR-3    | Pass any `Psr\Log\LoggerInterface` to the client for structured request logs. |
+| PSR-7    | All wire-level requests and responses are PSR-7 messages.                     |
+| PSR-17   | Request / stream factories injected via the client constructor.               |
+| PSR-18   | The HTTP transport is a PSR-18 `ClientInterface`.                             |
 
 ## Install
 
@@ -215,6 +215,8 @@ PSR-18 clients like Guzzle let you compose retry middleware externally.
 $client->subAccounts->create(companyName: 'ACME', handle: 'tenant42');
 $client->subAccounts->limits->set('tenant42', sends: 50000);
 $client->subAccounts->apiKeys->create('tenant42');
+// Disable a key without deleting it; enabled: true turns it back on.
+$client->subAccounts->apiKeys->update('tenant42', $keyId, enabled: false);
 $client->subAccounts->retrieveUsage('tenant42');
 
 // MailChannels-hosted DKIM
@@ -655,6 +657,8 @@ read a directory of Markdown will work.
 composer install
 composer test          # PHPUnit (unit + integration)
 composer phpstan       # static analysis
+composer format        # format PHP with Pint's PER preset
+composer format:check  # verify PHP formatting
 ```
 
 ## License

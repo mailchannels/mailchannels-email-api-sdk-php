@@ -31,8 +31,7 @@ class Response implements ArrayAccess, IteratorAggregate, Countable
         public readonly int $statusCode,
         public readonly array $headers = [],
         public readonly ?string $rawBody = null,
-    ) {
-    }
+    ) {}
 
     public function get(string $key, mixed $default = null): mixed
     {

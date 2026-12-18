@@ -53,7 +53,7 @@ final class WebhookValidationResultsResponse extends Response
         $this->results = $rawList === null
             ? null
             : array_map(
-                static fn (array $r): WebhookValidationResult => WebhookValidationResult::fromArray($r),
+                static fn(array $r): WebhookValidationResult => WebhookValidationResult::fromArray($r),
                 $rawList,
             );
     }

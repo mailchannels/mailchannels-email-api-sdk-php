@@ -199,7 +199,7 @@ final class Transport
             }
             if (is_array($value)) {
                 $stringValue = implode(',', array_map(
-                    static fn (mixed $item): string => self::queryScalar($item),
+                    static fn(mixed $item): string => self::queryScalar($item),
                     $value,
                 ));
             } else {

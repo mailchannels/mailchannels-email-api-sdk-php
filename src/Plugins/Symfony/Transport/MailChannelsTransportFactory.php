@@ -32,7 +32,7 @@ final class MailChannelsTransportFactory extends AbstractTransportFactory
         if ($host !== null) {
             $portString = '';
             if ($dsn->getPort() !== null) {
-                $portString = ':'.$dsn->getPort();
+                $portString = ':' . $dsn->getPort();
             }
             $baseUrl = sprintf('https://%s%s', $host, $portString);
         }

@@ -30,6 +30,23 @@ final class SubAccountApiKeys extends AbstractResource
         );
     }
 
+    /**
+     * `PATCH /sub-account/{handle}/api-key/{id}` — enable or disable an API
+     * key. A disabled key cannot authenticate requests until it is enabled
+     * again.
+     */
+    public function update(string $handle, string|int $keyId, bool $enabled): Response
+    {
+        SubAccounts::validateHandle($handle);
+        $this->client->config()->logger->info('Updating sub-account API key', [
+            'handle' => $handle,
+            'key_id' => $keyId,
+            'enabled' => $enabled,
+        ]);
+        $path = self::encodedPath('sub-account', $handle, 'api-key', $keyId);
+        return $this->request('PATCH', $path, ['enabled' => $enabled]);
+    }
+
     public function delete(string $handle, string|int $keyId): Response
     {
         SubAccounts::validateHandle($handle);

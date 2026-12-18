@@ -48,6 +48,13 @@ accessed via nested resources on `$client->subAccounts`:
 $created = $client->subAccounts->apiKeys->create('clienta');
 // Persist $created — the full key value is returned ONCE; store immediately.
 $keys = $client->subAccounts->apiKeys->list('clienta');
+foreach ($keys->apiKeys ?? [] as $key) {
+    echo "{$key->id}: " . ($key->enabled === false ? 'disabled' : 'enabled') . "\n";
+}
+// Disable a key to stop it authenticating without deleting it; enable it
+// again with `enabled: true`.
+$client->subAccounts->apiKeys->update('clienta', $keyId, enabled: false);
+$client->subAccounts->apiKeys->update('clienta', $keyId, enabled: true);
 $client->subAccounts->apiKeys->delete('clienta', $keyId);
 
 // SMTP passwords

@@ -13,9 +13,12 @@ use MailChannels\Internal\ResponseValidator;
  * `SubAccountApiKey` to follow PHP conventions and avoid a one-token
  * top-level class name).
  *
- * `$key` is the raw API key string and is only returned by the create
- * endpoint — the list endpoint omits the secret material. Treat it as
- * a credential.
+ * `$key` is the full API key on the create endpoint — treat it as a
+ * credential — and a partially redacted form on the list endpoint.
+ *
+ * `$enabled` is false when the key has been disabled with
+ * `SubAccountApiKeys::update()`; a disabled key cannot authenticate
+ * requests. It is null when the API did not return the field.
  *
  * Plain value object — not a `Response` subclass.
  */
@@ -24,8 +27,8 @@ final class SubAccountApiKey implements JsonSerializable
     public function __construct(
         public readonly ?int $id = null,
         public readonly ?string $key = null,
-    ) {
-    }
+        public readonly ?bool $enabled = null,
+    ) {}
 
     /**
      * @param array<string, mixed> $data
@@ -37,6 +40,7 @@ final class SubAccountApiKey implements JsonSerializable
         return new self(
             id: ResponseValidator::asNullableInt($data, 'id'),
             key: ResponseValidator::asNullableString($data, 'key'),
+            enabled: ResponseValidator::asNullableBool($data, 'enabled'),
         );
     }
 
@@ -49,6 +53,9 @@ final class SubAccountApiKey implements JsonSerializable
         }
         if ($this->key !== null) {
             $out['key'] = $this->key;
+        }
+        if ($this->enabled !== null) {
+            $out['enabled'] = $this->enabled;
         }
         return $out;
     }

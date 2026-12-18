@@ -1,6 +1,7 @@
 <?php
 
 namespace MailChannels\Plugins\Symfony\RemoteEvent;
+
 use Symfony\Component\RemoteEvent\Event\Mailer\AbstractMailerEvent;
 
 class TestEvent extends AbstractMailerEvent

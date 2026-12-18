@@ -21,8 +21,7 @@ final class WebhookSubscription implements JsonSerializable
         public readonly ?string $webhook = null,
         /** Consecutive failed deliveries before a failure alert; null when alerts are disabled. */
         public readonly ?int $failureThreshold = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

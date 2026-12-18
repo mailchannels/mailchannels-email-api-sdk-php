@@ -32,8 +32,7 @@ final class WebhookBatch implements JsonSerializable
         public readonly ?int $eventCount = null,
         public readonly ?string $createdAt = null,
         public readonly ?WebhookBatchDuration $duration = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, mixed> $data

@@ -8,6 +8,19 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Reserved for in-progress work targeting the next release.
 
+## [2.4.0] - 2026-12-02
+
+### Added
+- Disable and re-enable sub-account API keys from Email API 1.10.0:
+  `$client->subAccounts->apiKeys->update($handle, $keyId, enabled: false)` stops a key
+  from authenticating requests without deleting it, and `enabled: true` turns it back on
+  (`PATCH /sub-account/{handle}/api-key/{id}`).
+- `SubAccountApiKey::$enabled` exposes whether a key is enabled on
+  `apiKeys->list()` and `apiKeys->create()` results.
+
+### Changed
+- Built and tested against Email API 1.10.0 (from 1.9.0).
+
 ## [2.3.0] - 2026-11-25
 
 ### Added

@@ -44,7 +44,7 @@ final class CustomTrackingDomainListResponse extends Response
         $this->customTrackingDomains = $rawList === null
             ? null
             : array_map(
-                static fn (array $d): CustomTrackingDomain => CustomTrackingDomain::fromArray($d),
+                static fn(array $d): CustomTrackingDomain => CustomTrackingDomain::fromArray($d),
                 $rawList,
             );
         $this->total = ResponseValidator::asNullableInt($body, 'total');
